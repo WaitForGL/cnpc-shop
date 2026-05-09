@@ -1,0 +1,9 @@
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
+    com.cnpc.shop.common.data.cache.RedisTemplateConfig,\
+    com.cnpc.shop.common.data.cache.RedisCacheManagerConfig,\
+    com.cnpc.shop.common.data.cache.RedisCacheAutoConfiguration,\
+    com.cnpc.shop.common.data.tenant.ShopTenantConfigProperties,\
+    com.cnpc.shop.common.data.tenant.TenantContextHolderFilter,\
+    com.cnpc.shop.common.data.mybatis.MybatisPlusConfiguration,\
+    com.cnpc.shop.common.data.tenant.ShopTenantConfiguration,\
+    com.cnpc.shop.common.data.resolver.TenantKeyStrResolver

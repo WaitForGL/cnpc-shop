@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.standardcommodity.mapper.AdjustEvaluationBatchMapper">
+
+    <resultMap id="adjustBatchMap" type="com.cnpc.shop.standardcommodity.entity.AdjustEvaluationBatch">
+        <id property="id" column="id"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedTime" column="updated_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="revision" column="revision"/>
+        <result property="state" column="state"/>
+        <result property="evaluationBatchCode" column="evaluation_batch_code"/>
+        <result property="evaluationBatchName" column="evaluation_batch_name"/>
+    </resultMap>
+    <select id="getListOnAdjustBatchs"
+            resultType="com.cnpc.shop.standardcommodity.entity.AdjustEvaluationBatch">
+        SELECT eb.*, nr.adjust_batch_code FROM tb_adjust_evaluation_batch eb INNER JOIN
+        (select max(adjust_batch_code) as adjust_batch_code, evaluation_batch_code from tb_adjust_needs_request where
+        del_flag = 0 and adjust_batch_code in
+        <foreach collection="adjustBatchCodes" item="code" open="(" separator="," close=")">
+            #{code}
+        </foreach>
+        GROUP BY evaluation_batch_code) nr ON eb.del_flag = 0 and
+        eb.evaluation_batch_code = nr.evaluation_batch_code
+        order by eb.created_time desc
+    </select>
+    <select id="getManagementGroupBatchPage"
+            resultType="com.cnpc.shop.standardcommodity.entity.AdjustEvaluationBatch">
+        select ob.*, ebm.user_name, ebm.review_status
+        from tb_adjust_evaluation_batch_member ebm
+        INNER JOIN tb_adjust_evaluation_batch ob
+        ON ebm.del_flag = 0 and ob.del_flag = 0 and ebm.evaluation_batch_code = ob.evaluation_batch_code and ob.state in
+        ('1','2','3')
+        where ob.del_flag = 0 and user_name = #{username}
+        <if test='query.listState != null and query.listState == "0"'>
+            and state = '1' and ebm.review_status = '0'
+        </if>
+        <if test='query.listState != null and query.listState == "1"'>
+            and ebm.review_status = '1'
+        </if>
+        <if test="query.evaluationBatchCode != null and query.evaluationBatchCode != ''">
+            and ob.evaluation_batch_code LIKE CONCAT('%',#{query.evaluationBatchCode},'%')
+        </if>
+        <if test="query.evaluationBatchName != null and query.evaluationBatchName != ''">
+            and ob.evaluation_batch_name LIKE CONCAT('%',#{query.evaluationBatchName},'%')
+        </if>
+        order by ob.created_time desc
+    </select>
+</mapper>

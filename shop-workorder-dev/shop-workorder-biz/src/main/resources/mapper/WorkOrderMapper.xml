@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.workorder.mapper.WorkOrderMapper">
+
+    <resultMap id="workOrderMap" type="com.cnpc.shop.workorder.entity.WorkOrder">
+        <id property="id" column="id"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="updatedTime" column="updated_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="revision" column="revision"/>
+        <result property="workOrderCode" column="work_order_code"/>
+        <result property="workOrderStatus" column="work_order_status"/>
+        <result property="workOrderTypeId" column="work_order_type_id"/>
+        <result property="enterpriseOrPersonalInformation" column="enterprise_or_personal_information"/>
+        <result property="name" column="name"/>
+        <result property="email" column="email"/>
+        <result property="urgency" column="urgency"/>
+        <result property="phoneNumber" column="phone_number"/>
+        <result property="problemDescription" column="problem_description"/>
+        <result property="annexUrl" column="annex_url"/>
+        <result property="annexName" column="annex_name"/>
+        <result property="messageReceptionMethod" column="message_reception_method"/>
+        <result property="suggestion" column="suggestion"/>
+        <result property="reasonForCustomsClearance" column="reason_for_customs_clearance"/>
+        <result property="isEvaluated" column="is_evaluated"/>
+        <result property="evaluationContent" column="evaluation_content"/>
+        <result property="ratingScore" column="rating_score"/>
+        <result property="associationOrderId" column="association_order_id"/>
+        <result property="orderType" column="order_type"/>
+    </resultMap>
+    <select id="queryChatWorkOrderListOnUserName" resultType="com.cnpc.shop.workorder.vo.WorkOrderVO">
+        select * from tb_work_order wo
+        LEFT JOIN (select work_order_id, max(send_time) as lastMessageTime from tb_work_order_chat_record where del_flag = 0 GROUP BY work_order_id) t
+        on wo.del_flag = 0 and wo.engineer_username = #{username} and wo.work_order_status in ('4','6', '8') and t.work_order_id = wo.id
+        LEFT JOIN (select work_order_id,count(*) as unreadQuantity from tb_work_order_chat_record where del_flag = 0 and sender_type = '1' and is_read = '2' and recipient = #{username} GROUP BY work_order_id) t1
+        on wo.id = t1.work_order_id
+        where wo.del_flag = 0 and wo.engineer_username = #{username} and wo.work_order_status in ('4','6', '8')
+        <if test="query.workOrderCode != null and query.workOrderCode != ''">
+            and wo.work_order_code like concat('%',#{query.workOrderCode},'%')
+        </if>
+        <if test="query.urgency != null and query.urgency != ''">
+            and wo.urgency = #{query.urgency}
+        </if>
+        <if test="query.orderType != null and query.orderType != ''">
+            and wo.order_type = #{query.orderType}
+        </if>
+        ORDER BY lastMessageTime desc
+    </select>
+</mapper>

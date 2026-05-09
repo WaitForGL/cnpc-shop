@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.standardcommodity.mapper.AdjustBatchMapper">
+
+    <resultMap id="adjustBatchMap" type="com.cnpc.shop.standardcommodity.entity.AdjustBatch">
+        <id property="id" column="id"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedTime" column="updated_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="revision" column="revision"/>
+        <result property="batchCode" column="batch_code"/>
+        <result property="batchName" column="batch_name"/>
+        <result property="publishBatchCode" column="publish_batch_code"/>
+        <result property="publishBatchName" column="publish_batch_name"/>
+        <result property="state" column="state"/>
+    </resultMap>
+
+    <select id="getBatchPage" resultType="com.cnpc.shop.standardcommodity.entity.AdjustBatch">
+        select abatch.* from tb_adjust_batch abatch
+        <where>
+            abatch.del_flag = 0
+            <if test="query.batchCode != null and query.batchCode !=''">
+                and abatch.batch_code like concat(#{query.batchCode},'%')
+            </if>
+            <if test="query.batchName != null and query.batchName !=''">
+                and abatch.batch_name like concat(#{query.batchName},'%')
+            </if>
+            <if test="query.state != null and query.state !=''">
+                and abatch.state = #{query.state}
+            </if>
+            <if test="query.createdTimeStart != null and query.createdTimeEnd !=null">
+                and abatch.created_time between #{query.createdTimeStart} and #{query.createdTimeEnd}
+            </if>
+        </where>
+        order by  abatch.created_time desc
+    </select>
+    <select id="selectMaxCodeNum" resultType="java.lang.Integer">
+        SELECT MAX(CAST(SUBSTRING(batch_code, LOCATE(#{pre}, batch_code) + 10) AS UNSIGNED)) AS max_serial_number
+        FROM tb_adjust_batch
+        where batch_code LIKE concat( #{pre}, '%' )  AND del_flag = 0
+    </select>
+    <select id="getBatchPageOnEvaluationNum" resultType="com.cnpc.shop.standardcommodity.entity.AdjustBatch">
+        -- 审核状态: 0未提交 1.已提交  26运营复审通过 27运营复审驳回 41.组长单位已通过 43组长单位初审已驳回 44.组长单位已提报总部  54.总部公示已通过 60.发布确认
+        -- 查询存在组长单位审核通过的
+        select *
+        from tb_adjust_batch ab
+                 INNER JOIN (select adjust_batch_code, count(*) as num
+                             from tb_adjust_needs_request
+                             where del_flag = 0
+                               and submit_state in ('41', '44', '54', '60')
+                             GROUP BY adjust_batch_code) nrc
+                            ON ab.del_flag = 0 and ab.batch_code = nrc.adjust_batch_code
+        where ab.del_flag = 0 and nrc.num > 0
+        <if test="query.state != null and query.state !=''">
+            and ab.state = #{query.state}
+        </if>
+        order by ab.created_time desc
+    </select>
+    <select id="getBatchPageOnEvaluationNumByEquipment"
+            resultType="com.cnpc.shop.standardcommodity.entity.AdjustBatch">
+        -- 审核状态: 0未提交 1.已提交  26运营复审通过 27运营复审驳回 41.组长单位已通过 43组长单位初审已驳回 44.组长单位已提报总部  54.总部公示已通过 60.发布确认
+        -- 查询存在组长单位审核通过的
+        select *
+        from tb_adjust_batch ab
+                 INNER JOIN (select adjust_batch_code, count(*) as num
+                             from tb_adjust_needs_request
+                             where del_flag = 0
+                               and submit_state in ('44', '54', '60')
+                             GROUP BY adjust_batch_code) nrc
+                            ON ab.del_flag = 0 and ab.batch_code = nrc.adjust_batch_code
+        where ab.del_flag = 0 and nrc.num > 0
+        <if test="query.state != null and query.state !=''">
+            and ab.state = #{query.state}
+        </if>
+        order by ab.created_time desc
+    </select>
+</mapper>

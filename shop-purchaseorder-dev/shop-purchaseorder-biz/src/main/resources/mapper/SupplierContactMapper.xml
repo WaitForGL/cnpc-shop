@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.purchaseorder.mapper.SupplierContactMapper">
+
+    <resultMap id="supplierContactMap" type="com.cnpc.shop.purchaseorder.entity.SupplierContact">
+        <id property="id" column="id"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedTime" column="updated_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="revision" column="revision"/>
+        <result property="supplierId" column="supplier_id"/>
+        <result property="supplierContact" column="supplier_contact"/>
+        <result property="supplierContactPhone" column="supplier_contact_phone"/>
+    </resultMap>
+    <select id="selectMainSupplierContact" resultType="com.cnpc.shop.purchaseorder.entity.SupplierContact">
+        select sc.id,
+        sc.supplier_contact,
+        sc.supplier_contact_phone,
+        sc.email,
+        ts.supplier_code,
+        ts.supplier_name
+        from tb_supplier ts
+        left join tb_supplier_contact sc on sc.supplier_code = ts.supplier_code and sc.del_flag = 0 and sc.main_flag = 1
+        <where>
+            ts.del_flag = 0
+            <if test="supplierCodes != null and supplierCodes.size() > 0">
+                and ts.supplier_code in
+                <foreach collection="supplierCodes" item="item" close=")" open="(" separator=",">
+                    #{item}
+                </foreach>
+            </if>
+        </where>
+    </select>
+</mapper>

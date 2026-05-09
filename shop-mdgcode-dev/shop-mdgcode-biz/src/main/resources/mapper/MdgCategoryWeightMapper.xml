@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.mdgcode.mapper.MdgCategoryWeightMapper">
+
+    <resultMap id="mdgCategoryWeightMap" type="com.cnpc.shop.mdgcode.entity.MdgCategoryWeight">
+        <id property="id" column="id"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="updatedTime" column="updated_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="revision" column="revision"/>
+        <result property="catCode" column="cat_code"/>
+        <result property="thirdPartySource" column="third_party_source"/>
+        <result property="thirdPartyHistoryWeight" column="third_party_history_weight"/>
+        <result property="thirdPartyWeight" column="third_party_weight"/>
+        <result property="monitorFrequency" column="monitor_frequency"/>
+        <result property="type" column="type"/>
+        <result property="historyWeight" column="history_weight"/>
+    </resultMap>
+</mapper>

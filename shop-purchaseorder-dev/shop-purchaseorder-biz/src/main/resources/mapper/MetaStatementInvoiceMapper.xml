@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.purchaseorder.mapper.MetaStatementInvoiceMapper">
+
+    <resultMap id="metaStatementInvoiceMap" type="com.cnpc.shop.purchaseorder.entity.MetaStatementInvoice">
+        <id property="id" column="id"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="revision" column="revision"/>
+        <result property="sourceEcpInvoiceId" column="source_ecp_invoice_id"/>
+        <result property="sourceEcpStatementNo" column="source_ecp_statement_no"/>
+        <result property="markId" column="mark_id"/>
+        <result property="invoiceCode" column="invoice_code"/>
+        <result property="invoiceNum" column="invoice_num"/>
+        <result property="invoiceDate" column="invoice_date"/>
+        <result property="invoiceNakedAmount" column="invoice_naked_amount"/>
+        <result property="invoiceTaxRate" column="invoice_tax_rate"/>
+        <result property="invoiceTaxAmount" column="invoice_tax_amount"/>
+        <result property="invoiceAmount" column="invoice_amount"/>
+        <result property="invoiceType" column="invoice_type"/>
+        <result property="invoiceUrls" column="invoice_urls"/>
+    </resultMap>
+    <delete id="physicalDelOnEcpIdAndSource">
+        DELETE FROM tb_meta_statement_invoice WHERE source_ecp_invoice_id IN
+        <foreach collection="sourceEcpInvoiceIds" open="(" close=")" separator="," item="id">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.purchaseorder.mapper.MainMetaVerificationMapper">
+
+    <resultMap id="mainMetaVerificationMap" type="com.cnpc.shop.purchaseorder.entity.MainMetaVerification">
+        <id property="id" column="id"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="revision" column="revision"/>
+        <result property="writeOffStatus" column="write_off_status"/>
+        <result property="orderNumbers" column="order_numbers"/>
+        <result property="invoiceNos" column="invoice_nos"/>
+        <result property="checkableAmount" column="checkable_amount"/>
+        <result property="verifiableAmount" column="verifiable_amount"/>
+        <result property="type" column="type"/>
+        <result property="associatedIdentifier" column="associated_identifier"/>
+        <result property="sourceEcpVerificationId" column="source_ecp_verification_id"/>
+    </resultMap>
+    <delete id="physicalDelOnEcpIdAndSource">
+        DELETE FROM tb_main_meta_verification WHERE source_ecp_verification_id IN
+        <foreach collection="sourceEcpVerificationIds" open="(" close=")" separator="," item="id">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

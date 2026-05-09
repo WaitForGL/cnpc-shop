@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.purchaseorder.mapper.MainMetaStatementMapper">
+
+    <resultMap id="mainMetaStatementMap" type="com.cnpc.shop.purchaseorder.entity.MainMetaStatement">
+        <id property="id" column="id"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="revision" column="revision"/>
+        <result property="billNo" column="bill_no"/>
+        <result property="settleTaxPrice" column="settle_tax_price"/>
+        <result property="settleNakedPrice" column="settle_naked_price"/>
+        <result property="settlePrice" column="settle_price"/>
+        <result property="invoiceType" column="invoice_type"/>
+        <result property="invoiceTitle" column="invoice_title"/>
+        <result property="invoiceAddress" column="invoice_address"/>
+        <result property="invoicePhone" column="invoice_phone"/>
+        <result property="invoiceTaxNum" column="invoice_tax_num"/>
+        <result property="invoiceBank" column="invoice_bank"/>
+        <result property="invoiceBankAccount" column="invoice_bank_account"/>
+        <result property="invoiceCompanyName" column="invoice_company_name"/>
+        <result property="billToer" column="bill_toer"/>
+        <result property="billToContact" column="bill_to_contact"/>
+        <result property="billToAddress" column="bill_to_address"/>
+        <result property="markId" column="mark_id"/>
+        <result property="dataSource" column="data_source"/>
+        <result property="sourceEcpStatementId" column="source_ecp_statement_id"/>
+        <result property="sourceEcpOrderNos" column="source_ecp_order_nos"/>
+        <result property="sourceEcpStatementNo" column="source_ecp_statement_no"/>
+    </resultMap>
+    <delete id="physicalDelOnEcpIdAndSource">
+        DELETE FROM tb_main_meta_statement WHERE source_ecp_statement_id IN
+        <foreach collection="sourceEcpStatementIds" open="(" close=")" separator="," item="id">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

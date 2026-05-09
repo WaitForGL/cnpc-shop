@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.notify.mapper.PrivateMessageMapper">
+
+	<select id="getList" resultType="com.cnpc.shop.notify.entity.PrivateMessage">
+		select
+			*
+		from tb_private_message
+		<where>
+			<if test="acceptUserName != null and acceptUserName != ''">
+				and accept_user_name = #{acceptUserName}
+			</if>
+			<if test="approveStatus != null and approveStatus != ''">
+				and `approve_status` = #{approveStatus}
+			</if>
+			<if test="messageType != null and messageType != ''">
+				and message_type = #{messageType}
+			</if>
+		</where>
+		order by created_time desc
+	</select>
+
+	<update id="updateHandleFlagByCode" parameterType="java.lang.String">
+		update tb_private_message
+		set approve_status = #{approveStatus}
+		where business_code = #{businessCode} and approve_status != '3'
+	</update>
+
+</mapper>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.standardcommodity.mapper.NeedsRequestThirdProductMapper">
+    <resultMap id="needsRequestThirdProductMap" type="com.cnpc.shop.standardcommodity.entity.NeedsRequestThirdProduct">
+        <id property="id" column="id"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedTime" column="updated_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="revision" column="revision"/>
+        <result property="needsRequestId" column="needs_request_id"/>
+        <result property="thirdPartyProductId" column="third_party_product_id"/>
+        <result property="wareId" column="ware_id"/>
+        <result property="wareName" column="ware_name"/>
+        <result property="param" column="param"/>
+        <result property="paramJson" column="param_json"/>
+        <result property="category" column="category"/>
+        <result property="categoryName" column="category_name"/>
+        <result property="imagePath" column="image_path"/>
+        <result property="brandName" column="brand_name"/>
+        <result property="saleUnit" column="sale_unit"/>
+        <result property="wareQd" column="ware_qd"/>
+        <result property="source" column="source"/>
+    </resultMap>
+
+    <select id="getThirdProductByPurchaseRecord" resultType="com.cnpc.shop.standardcommodity.entity.NeedsRequestThirdProduct">
+        select pro.*,req.purchase_record from  tb_needs_request_third_product pro inner join tb_needs_request req on pro.needs_request_id = req.id  and req.del_flag = 0
+        where
+        pro.del_flag = 0 and
+            req.purchase_record in
+        <foreach collection="purchaseRecords" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+    </select>
+</mapper>

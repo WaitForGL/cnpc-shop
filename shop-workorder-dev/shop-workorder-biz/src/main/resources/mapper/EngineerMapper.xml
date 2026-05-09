@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.workorder.mapper.EngineerMapper">
+
+    <resultMap id="engineerMap" type="com.cnpc.shop.workorder.entity.Engineer">
+        <id property="id" column="id"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="updatedTime" column="updated_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="revision" column="revision"/>
+        <result property="workOrderCategoryId" column="work_order_category_id"/>
+    </resultMap>
+    <select id="getEngineerListOnOrderCategoryId" resultType="com.cnpc.shop.workorder.entity.Engineer">
+        select * from tb_engineer where 1=1
+        <if test="workOrderCategoryId != null and workOrderCategoryId != ''">
+            and (
+            work_order_category_id like concat('%,',#{workOrderCategoryId},',%')
+            OR work_order_category_id like concat(#{workOrderCategoryId},',%')
+            OR work_order_category_id like concat('%,',#{workOrderCategoryId})
+            OR work_order_category_id = #{workOrderCategoryId}
+            )
+        </if>
+    </select>
+</mapper>

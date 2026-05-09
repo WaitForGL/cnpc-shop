@@ -1,0 +1,266 @@
+# 使用说明 V4.0.0
+# 1. 使用docker-compose  宿主机不需要配置host来发现
+# 2. 无需修改源码，根目录  docker-compose up 即可
+# 3. 静静等待服务启动
+
+version: '2'
+services:
+#  shop-mysql:
+#    build:
+#      context: ./db
+#    environment:
+#      MYSQL_ROOT_PASSWORD: root
+#    restart: always
+#    container_name: shop-mysql
+#    image: shop-mysql
+#    ports:
+#      - 3306:3306
+#    volumes:
+#      - ./shop-mysql:/var/lib/mysql
+#    command: --lower_case_table_names=1
+#
+#  shop-redis:
+#    container_name: shop-redis
+#    image: redis:5.0.7
+#    restart: always
+#    ports:
+#      - 6379:6379
+#
+#  shop-minio:
+#    container_name: shop-minio
+#    image: minio/minio
+#    command: server /data
+#    ports:
+#      - 9000:9000
+#    volumes:
+#      - ./data:/data
+#      - ./config:/root/.minio
+#    environment:
+#      - MINIO_DOMAIN=shop-minio
+#      - MINIO_ACCESS_KEY=shop
+#      - MINIO_SECRET_KEY=shop
+
+#  shop-register:
+#    build:
+#      context: ./shop-register
+#    restart: always
+#    container_name: shop-register
+#    image: shop-register
+#    ports:
+#      - 8848:8848
+#
+#  shop-daemon-elastic-job:
+#    build:
+#      context: ./shop-visual/shop-daemon-elastic-job
+#    restart: always
+#    image: shop-daemon-elastic-job
+#    container_name: shop-daemon-elastic-job
+#
+#  shop-mp-platform:
+#    build:
+#      context: ./shop-visual/shop-mp-platform
+#    restart: always
+#    image: shop-mp-platform
+#    container_name: shop-mp-platform
+#
+#  shop-pay-platform:
+#    build:
+#      context: ./shop-visual/shop-pay-platform
+#    restart: always
+#    image: shop-pay-platform
+#    container_name: shop-pay-platform
+#
+#  shop-bi-platform:
+#    build:
+#      context: ./shop-visual/shop-bi-platform
+#    restart: always
+#    image: shop-bi-platform
+#    container_name: shop-bi-platform
+#    ports:
+#      - 5006:5006
+#
+#  shopx-job:
+#    build:
+#      context: ./shop-visual/shop-xxl-job-admin
+#    restart: always
+#    container_name: shop-job
+#    hostname: shop-job
+#    image: shop-job
+#    ports:
+#      - 9080:9080
+  shop-gateway:
+    build:
+      context: shop-gateway
+    restart: always
+    container_name: shop-gateway
+    image: shop-gateway
+    ports:
+      - 9999:9999
+
+  shop-auth:
+    build:
+      context: shop-auth
+    restart: always
+    container_name: shop-auth
+    image: shop-auth
+
+  shop-register:
+    build:
+      context: shop-register
+    restart: always
+    container_name: shop-register
+    image: shop-register
+    ports:
+      - 8848:8848
+
+  shop-upms:
+    build:
+      context: shop-upms/shop-upms-biz
+      dockerfile: Dockerfile2
+    restart: always
+    container_name: shop-upms
+    image: shop-upms
+
+  shop-monitor:
+    build:
+      context: ./shop-visual/shop-monitor
+    restart: always
+    image: shop-monitor
+    container_name: shop-monitor
+    ports:
+      - 5001:5001
+
+  shop-daemon-quartz:
+    build:
+      context: ./shop-visual/shop-daemon-quartz
+    restart: always
+    image: shop-daemon-quartz
+    container_name: shop-daemon-quartz
+  shop-codegen:
+    build:
+      context: ./shop-visual/shop-codegen
+    restart: always
+    image: shop-codegen
+    container_name: shop-codegen
+  shop-oa:
+    build:
+      context: ./shop-oa/shop-oa-biz
+      dockerfile: Dockerfile2
+    restart: always
+    image: shop-oa
+    container_name: shop-oa
+  shop-customer:
+    build:
+      context: ./shop-customer/shop-customer-biz
+      dockerfile: Dockerfile2
+    restart: always
+    image: shop-customer
+    container_name: shop-customer
+  shop-tx-manager:
+    build:
+      context: ./shop-visual/shop-tx-manager
+    restart: always
+    image: shop-tx-manager
+    container_name: shop-tx-manager
+    ports:
+      - 5004:5004
+      - 9998:9998
+
+  shop-sentinel:
+    build:
+      context: ./shop-visual/shop-sentinel-dashboard
+    restart: always
+    image: shop-sentinel
+    container_name: shop-sentinel
+    ports:
+      - 5020:5020
+  shop-notify:
+    build:
+      context: ./shop-notify/shop-notify-biz
+      dockerfile: Dockerfile2
+    restart: always
+    image: shop-notify
+    container_name: shop-notify
+    ports:
+      - 6061:6061
+  shop-carrier:
+    build:
+      context: ./shop-carrier/shop-carrier-biz
+      dockerfile: Dockerfile2
+    restart: always
+    image: shop-carrier
+    container_name: shop-carrier
+    ports:
+      - 6080:6080
+  shop-finance:
+    build:
+      context: ./shop-finance/shop-finance-biz
+      dockerfile: Dockerfile2
+    restart: always
+    image: shop-finance
+    container_name: shop-finance
+    ports:
+      - 6071:6071
+  shop-cost:
+    build:
+      context: ./shop-cost/shop-cost-biz
+      dockerfile: Dockerfile2
+    restart: always
+    image: shop-cost
+    container_name: shop-cost
+    ports:
+      - 6081:6081
+  shop-equipment:
+    build:
+      context: ./shop-equipment/shop-equipment-biz
+      dockerfile: Dockerfile2
+    restart: always
+    image: shop-equipment
+    container_name: shop-equipment
+    ports:
+      - 6070:6070
+  shop-goodsmaterial:
+    build:
+      context: ./shop-goodsmaterial/shop-goodsmaterial-biz
+      dockerfile: Dockerfile2
+    restart: always
+    image: shop-goodsmaterial
+    container_name: shop-goodsmaterial
+    ports:
+      - 6082:6082
+  shop-guard:
+    build:
+      context: ./shop-guard/shop-guard-biz
+      dockerfile: Dockerfile2
+    restart: always
+    image: shop-guard
+    container_name: shop-guard
+    ports:
+      - 6072:6072
+  shop-invoice:
+    build:
+      context: ./shop-invoice/shop-invoice-biz
+      dockerfile: Dockerfile2
+    restart: always
+    image: shop-invoice
+    container_name: shop-invoice
+    ports:
+      - 6073:6073
+  shop-oms:
+    build:
+      context: ./shop-oms/shop-oms-biz
+      dockerfile: Dockerfile2
+    restart: always
+    image: shop-oms
+    container_name: shop-oms
+    ports:
+      - 6074:6074
+  shop-warehouse:
+    build:
+      context: ./shop-warehouse/shop-warehouse-biz
+      dockerfile: Dockerfile2
+    restart: always
+    image: shop-warehouse
+    container_name: shop-warehouse
+    ports:
+      - 6083:6083

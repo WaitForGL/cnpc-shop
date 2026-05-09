@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.standardcommodity.mapper.AuditReferencePriceMapper">
+
+    <resultMap id="auditReferencePriceMap" type="com.cnpc.shop.standardcommodity.entity.AuditReferencePrice">
+        <id property="id" column="id"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedTime" column="updated_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="revision" column="revision"/>
+        <result property="productPrice" column="product_price"/>
+        <result property="source" column="source"/>
+        <result property="pricingUrl" column="pricing_url"/>
+    </resultMap>
+    <select id="countLeaderSelect" resultType="java.lang.Integer">
+        SELECT
+        count( 0 )
+        FROM
+        ( SELECT need_request_id FROM `tb_audit_reference_price`
+        WHERE team_leader_selected = 1 AND
+        need_request_id IN
+        <foreach collection="needsRequestIds" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        GROUP BY need_request_id HAVING count( 0 ) > 0 ) tmp;
+    </select>
+</mapper>

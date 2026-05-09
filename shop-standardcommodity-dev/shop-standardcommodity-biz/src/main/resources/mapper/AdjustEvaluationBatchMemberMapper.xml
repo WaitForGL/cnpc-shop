@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.standardcommodity.mapper.AdjustEvaluationBatchMemberMapper">
+
+    <resultMap id="adjustEvaluationBatchMemberMap"
+               type="com.cnpc.shop.standardcommodity.entity.AdjustEvaluationBatchMember">
+        <id property="id" column="id"/>
+        <result property="revision" column="revision"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="updatedTime" column="updated_time"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="evaluationBatchCode" column="evaluation_batch_code"/>
+        <result property="userId" column="user_id"/>
+        <result property="userName" column="user_name"/>
+        <result property="userFullName" column="user_full_name"/>
+        <result property="memberDeptId" column="member_dept_id"/>
+        <result property="memberDeptName" column="member_dept_name"/>
+        <result property="memberUserNumber" column="member_user_number"/>
+        <result property="memberEmail" column="member_email"/>
+        <result property="memberPhone" column="member_phone"/>
+        <result property="suggestion" column="suggestion"/>
+        <result property="reviewStatus" column="review_status"/>
+        <result property="suggestionTime" column="suggestion_time"/>
+    </resultMap>
+</mapper>

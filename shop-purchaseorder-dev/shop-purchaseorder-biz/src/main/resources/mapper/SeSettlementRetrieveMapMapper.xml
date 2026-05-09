@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.purchaseorder.mapper.SeSettlementRetrieveMapMapper">
+
+    <resultMap id="seSettlementRetrieveMapMap" type="com.cnpc.shop.purchaseorder.entity.SeSettlementRetrieveMap">
+        <id property="id" column="id"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedTime" column="updated_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="revision" column="revision"/>
+        <result property="settlementId" column="settlement_id"/>
+        <result property="retrieveMoneyId" column="retrieve_money_id"/>
+        <result property="retrieveMoneyNum" column="retrieve_money_num"/>
+    </resultMap>
+    <select id="selectMapList"
+            resultType="com.cnpc.shop.purchaseorder.vo.retrievemoney.SettlementRetrieveMapVO">
+        select
+        map.created_time,
+        map.settlement_id,
+        map.retrieve_money_id,
+        map.retrieve_money_num,
+        map.created_by_full_name,
+        money.received_record,
+        money.retrieve_money_code,
+        money.retrieve_money_name,
+        money.supplier_code,
+        money.supplier_name
+        from tb_se_settlement_retrieve_map map inner join tb_se_retrieve_money money
+        on map.retrieve_money_id =money.id and money.del_flag=0
+        <where>
+            map.del_flag=0 and map.settlement_id in
+            <foreach collection="settlementIds" open="(" close=")" separator="," item="id">
+                #{id}
+            </foreach>
+        </where>
+        order by map.id desc
+    </select>
+</mapper>

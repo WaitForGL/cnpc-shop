@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.mdgcode.mapper.mapping.UserMdmMapMapper">
+
+  <resultMap id="userMdmMapMap" type="com.cnpc.shop.mdgcode.entity.mapping.UserMdmMap">
+                  <id property="id" column="id"/>
+                        <result property="createdBy" column="created_by"/>
+                        <result property="createdTime" column="created_time"/>
+                        <result property="updatedBy" column="updated_by"/>
+                        <result property="updatedTime" column="updated_time"/>
+                        <result property="delFlag" column="del_flag"/>
+                        <result property="deptId" column="dept_id"/>
+                        <result property="tenantId" column="tenant_id"/>
+                        <result property="revision" column="revision"/>
+                        <result property="userId" column="user_id"/>
+                        <result property="mdmCode" column="mdm_code"/>
+                        <result property="mdmName" column="mdm_name"/>
+                        <result property="username" column="username"/>
+                        <result property="fullname" column="fullname"/>
+            </resultMap>
+    <select id="selectUserIdList" resultType="java.lang.Integer">
+        SELECT tum.user_id
+        FROM tb_user_mdm_map tum
+        WHERE tum.del_flag = 0
+        AND tum.mdm_code = #{query.mdmCatCode}
+    </select>
+    <select id="filterForMdmTree" resultType="com.cnpc.shop.mdgcode.vo.mapping.MdmCategoryTreeVO">
+        SELECT tum.mdm_code AS catCode, tum.mdm_name AS catName
+        FROM tb_user_mdm_map tum
+        WHERE
+            tum.del_flag = 0
+          AND tum.user_id = #{query.userId}
+    </select>
+</mapper>

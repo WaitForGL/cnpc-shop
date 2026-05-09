@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.purchaseorder.mapper.MetaVerificationFlowMapper">
+
+    <resultMap id="metaVerificationFlowMap" type="com.cnpc.shop.purchaseorder.entity.MetaVerificationFlow">
+        <id property="id" column="id"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="revision" column="revision"/>
+        <result property="allAmount" column="all_amount"/>
+        <result property="offAmount" column="off_amount"/>
+        <result property="bankName" column="bank_name"/>
+        <result property="bankSn" column="bank_sn"/>
+        <result property="companyName" column="company_name"/>
+        <result property="sourceEcpVerificationFlowId" column="source_ecp_verification_flow_id"/>
+        <result property="sourceEcpVerificationNo" column="source_ecp_verification_no"/>
+    </resultMap>
+    <delete id="physicalDelOnEcpIdAndSource">
+        DELETE FROM tb_meta_verification_flow WHERE source_ecp_verification_flow_id IN
+        <foreach collection="sourceEcpVerificationFlowIds" open="(" close=")" separator="," item="id">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

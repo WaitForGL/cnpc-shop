@@ -1,0 +1,23 @@
+server:
+  port: 5003
+
+spring:
+  application:
+    name: @artifactId@
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_HOST:10.134.22.220}:${NACOS_PORT:31146}
+        username: nacos
+        password: cnpcbidding$7749nacos...
+        namespace: OFFICE
+      config:
+        server-addr: ${spring.cloud.nacos.discovery.server-addr}
+        file-extension: yml
+        shared-configs:
+          - application-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
+        username: nacos
+        password: cnpcbidding$7749nacos...
+        namespace: OFFICE
+  profiles:
+    active: @profiles.active@

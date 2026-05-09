@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.standardcommodity.mapper.AdjustEvaluationReviewRecordMapper">
+
+  <resultMap id="adjustEvaluationReviewRecordMap" type="com.cnpc.shop.standardcommodity.entity.AdjustEvaluationReviewRecord">
+                  <id property="id" column="id"/>
+                        <result property="createdBy" column="created_by"/>
+                        <result property="updatedBy" column="updated_by"/>
+                        <result property="createdTime" column="created_time"/>
+                        <result property="updatedTime" column="updated_time"/>
+                        <result property="delFlag" column="del_flag"/>
+                        <result property="deptId" column="dept_id"/>
+                        <result property="tenantId" column="tenant_id"/>
+                        <result property="revision" column="revision"/>
+                        <result property="evaluationBatchCode" column="evaluation_batch_code"/>
+                        <result property="needRequestId" column="need_request_id"/>
+                        <result property="auditState" column="audit_state"/>
+                        <result property="evaluationRemark" column="evaluation_remark"/>
+                        <result property="userId" column="user_id"/>
+                        <result property="userName" column="user_name"/>
+                        <result property="userFullName" column="user_full_name"/>
+                        <result property="memberUserNumber" column="member_user_number"/>
+                        <result property="memberId" column="member_id"/>
+                        <result property="memberType" column="member_type"/>
+                        <result property="operationTime" column="operation_time"/>
+            </resultMap>
+    <select id="queryManagemenGoods"
+            resultType="com.cnpc.shop.standardcommodity.dto.adjustevaluationreview.AdjustManagemenGoodsDTO">
+        SELECT nr.id,
+               nr.evaluation_in_batch_no,
+               COALESCE(rr.audit_state, '1')        AS evaluation_state,
+               COALESCE(rr.evaluation_remark, nr.evaluation_remark) AS evaluation_remark,
+               COALESCE(rr.evaluation_delisting_remark, nr.evaluation_delisting_remark) AS evaluation_delisting_remark,
+               COALESCE(rr.operation_time, nr.evaluation_time)      AS evaluation_time
+        FROM tb_adjust_needs_request nr
+                 LEFT JOIN
+             tb_adjust_evaluation_review_record rr
+             ON rr.need_request_id = nr.id
+                 AND rr.del_flag = 0
+                 AND rr.user_name = #{userName}
+                 AND rr.evaluation_batch_code = #{evaluationBatchCode}
+                 AND rr.member_type = '1'
+        WHERE nr.del_flag = 0
+          AND nr.evaluation_batch_code = #{evaluationBatchCode}
+    </select>
+</mapper>

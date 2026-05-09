@@ -1,0 +1,3 @@
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
+    com.cnpc.shop.common.sentinel.SentinelAutoConfiguration,\
+    com.cnpc.shop.common.sentinel.handle.GlobalBizExceptionHandler

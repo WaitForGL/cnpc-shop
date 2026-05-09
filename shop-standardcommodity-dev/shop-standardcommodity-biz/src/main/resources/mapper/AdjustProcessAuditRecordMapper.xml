@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.standardcommodity.mapper.AdjustProcessAuditRecordMapper">
+
+  <resultMap id="adjustProcessAuditRecordMap" type="com.cnpc.shop.standardcommodity.entity.AdjustProcessAuditRecord">
+                  <id property="id" column="id"/>
+                        <result property="createdBy" column="created_by"/>
+                        <result property="updatedBy" column="updated_by"/>
+                        <result property="createdTime" column="created_time"/>
+                        <result property="updatedTime" column="updated_time"/>
+                        <result property="delFlag" column="del_flag"/>
+                        <result property="deptId" column="dept_id"/>
+                        <result property="tenantId" column="tenant_id"/>
+                        <result property="revision" column="revision"/>
+                        <result property="businessId" column="business_id"/>
+                        <result property="businessTable" column="business_table"/>
+                        <result property="processName" column="process_name"/>
+                        <result property="auditor" column="auditor"/>
+                        <result property="auditorUserId" column="auditor_user_id"/>
+                        <result property="auditorFullName" column="auditor_full_name"/>
+                        <result property="auditUserRoleName" column="audit_user_role_name"/>
+                        <result property="auditTime" column="audit_time"/>
+                        <result property="auditStatus" column="audit_status"/>
+                        <result property="auditStatusName" column="audit_status_name"/>
+                        <result property="auditRemark" column="audit_remark"/>
+                        <result property="processType" column="process_type"/>
+            </resultMap>
+</mapper>

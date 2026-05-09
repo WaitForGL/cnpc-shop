@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.purchaseorder.mapper.MetaAfterSalesOrderMapper">
+
+    <resultMap id="metaAfterSalesOrderMap" type="com.cnpc.shop.purchaseorder.entity.MetaAfterSalesOrder">
+        <id property="id" column="id"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="revision" column="revision"/>
+        <result property="sourceEcpSalesOrderId" column="source_ecp_sales_order_id"/>
+        <result property="sourceEcpOrderNo" column="source_ecp_order_no"/>
+        <result property="orderNumber" column="order_number"/>
+        <result property="salesOrderNumber" column="sales_order_number"/>
+        <result property="type" column="type"/>
+        <result property="afterSalesTime" column="after_sales_time"/>
+        <result property="applicant" column="applicant"/>
+        <result property="applicantMobile" column="applicant_mobile"/>
+        <result property="applicantTel" column="applicant_tel"/>
+        <result property="applyReason" column="apply_reason"/>
+        <result property="afterSalesStatus" column="after_sales_status"/>
+        <result property="sourceEcpSalesOrderNo" column="source_ecp_sales_order_no"/>
+    </resultMap>
+    <delete id="physicalDelOnEcpIdAndSource">
+        DELETE FROM tb_meta_after_sales_order WHERE source_ecp_sales_order_id IN
+        <foreach collection="sourceEcpSalesOrderIds" open="(" close=")" separator="," item="id">
+            #{id}
+        </foreach>
+    </delete>
+    <select id="afterSalesOrderPage" resultType="com.cnpc.shop.purchaseorder.vo.AfterSalesOrderVO">
+        select so.after_sales_time,
+        mo.purchase_order_no,
+        mo.data_source,
+        so.source_ecp_order_no,
+        sog.item_code,
+        so.apply_reason,
+        so.applicant,
+        so.applicant_mobile,
+        sog.goods_sku,
+        sog.goods_num
+        from tb_meta_after_sales_order so
+        INNER JOIN
+        tb_meta_after_sales_order_goods sog
+        ON so.source_ecp_sales_order_no = sog.source_ecp_sales_order_no
+        LEFT JOIN tb_main_meta_order mo on so.source_ecp_order_no = mo.source_ecp_order_no
+        <where>
+            mo.purchase_order_no is not NULL
+            and so.source_ecp_sales_order_no is not null
+            and mo.source_ecp_order_id is not NULL
+            and mo.del_flag = 0 and so.del_flag = 0 and sog.del_flag = 0
+            <if test="query.purchaseOrderNo != null and query.purchaseOrderNo != ''">
+                AND mo.purchase_order_no = #{query.purchaseOrderNo}
+            </if>
+            <if test="query.dataSource != null and query.dataSource != ''">
+                AND mo.data_source = #{query.dataSource}
+            </if>
+            <if test="query.afterSalesStartTime != null and query.afterSalesEndTime != null">
+                AND so.after_sales_time between #{query.afterSalesStartTime} and #{query.afterSalesEndTime}
+            </if>
+        </where>
+    </select>
+
+</mapper>

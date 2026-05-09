@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.mdgcode.mapper.CategoryMapper">
+
+    <resultMap id="categoryMap" type="com.cnpc.shop.mdgcode.entity.Category">
+        <id property="id" column="id"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="updatedTime" column="updated_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="revision" column="revision"/>
+        <result property="catCode" column="cat_code"/>
+        <result property="parentCode" column="parent_code"/>
+        <result property="catName" column="cat_name"/>
+        <result property="catLevel" column="cat_level"/>
+        <result property="state" column="state"/>
+        <result property="categoryAttributeRules" column="category_attribute_rules"/>
+        <result property="unit" column="unit"/>
+    </resultMap>
+    <select id="geCategoryTree" resultType="com.cnpc.shop.mdgcode.vo.CategoryTreeVO">
+        select
+        *
+        from tb_mdg_category
+        <where>
+        del_flag = 0
+        AND
+        cat_level IN
+        <foreach item="item" collection="catLevels" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+        <if test="id != null">
+            and id = #{id}
+        </if>
+        <if test="catCode != null and catCode != ''">
+            and cat_code = #{catCode}
+        </if>
+        <if test="parentCode != null and parentCode != ''">
+            and parent_code = #{parentCode}
+        </if>
+        <if test="catName != null and catName != ''">
+            and cat_name like concat('%', #{catName} '%')
+        </if>
+        </where>
+    </select>
+    <select id="selectMdgCategoryTree" resultType="com.cnpc.shop.mdgcode.vo.mapping.MdgCategoryTreeVO">
+        SELECT
+            id,
+            cat_code,
+            parent_code,
+            cat_name,
+            cat_level,
+            CONCAT( cat_code, cat_name ) AS cat_name_and_code,
+            material_classification,
+            ecommerce_flag
+        FROM
+            `tb_mdg_category`
+        WHERE
+            del_flag = 0
+          AND state = '1'
+    </select>
+    <select id="selectChildren" resultType="com.cnpc.shop.mdgcode.vo.mapping.MdgCategoryTreeVO">
+        SELECT
+            id,
+            cat_code,
+            parent_code,
+            cat_name,
+            cat_level,
+            CONCAT( cat_code, cat_name ) AS cat_name_and_code,
+            material_classification,
+            ecommerce_flag
+        FROM
+            `tb_mdg_category`
+        WHERE
+            del_flag = 0
+          AND state = '1'
+        AND parent_code = #{parentCode}
+    </select>
+
+    <select id="selectAllChildren" resultType="com.cnpc.shop.mdgcode.vo.mapping.MdgCategoryTreeVO">
+        WITH recursive r as (
+        SELECT id,cat_code,parent_code, cat_name,cat_level ,CONCAT(cat_code,'-',cat_name) as catNameFullPath, material_classification,
+        ecommerce_flag
+        FROM `tb_mdg_category`
+        <where>
+            del_flag = 0 AND state = '1' AND cat_code = #{parentCode}
+        </where>
+        union ALL
+        SELECT tmc.id,tmc.cat_code,tmc.parent_code,tmc.cat_name,tmc.cat_level,CONCAT(r.catNameFullPath ,'>',CONCAT(tmc.cat_code,'-',tmc.cat_name))catNameFullPath, tmc.material_classification,
+        tmc.ecommerce_flag
+        FROM `tb_mdg_category` tmc
+        inner join r on r.cat_code = tmc.parent_code and tmc.del_flag = 0 AND state = '1'
+        )
+        select * from r WHERE r.cat_level = '4'  order by r.parent_code, r.cat_code
+    </select>
+    <select id="queryLastLevelByCodeList" resultType="java.lang.String">
+        WITH RECURSIVE category_tree AS (
+        -- 1. 锚点成员：初始查询多个指定cat_code的节点
+        SELECT
+        id,
+        cat_code,
+        parent_code,
+        cat_name,
+        cat_level,
+        -- 标记是否为初始节点（非必须，用于调试）
+        0 AS is_origin
+        FROM tb_mdg_category
+        WHERE cat_code IN
+        <foreach collection="codeList" separator="," open="(" close=")" item="code">
+            #{code}
+        </foreach>
+        AND del_flag = 0 -- 排除删除的节点
+        AND state = '1' -- 只考虑有效节点
+        UNION ALL
+        -- 2. 递归成员：查询所有后代节点
+        SELECT
+        c.id,
+        c.cat_code,
+        c.parent_code,
+        c.cat_name,
+        c.cat_level,
+        1 AS is_origin -- 标记为递归得到的节点
+        FROM tb_mdg_category c
+        INNER JOIN category_tree ct
+        ON c.parent_code = ct.cat_code -- 子节点的parent_code = 父节点的cat_code
+        WHERE c.del_flag = 0
+        AND c.state = '1'
+        )
+        SELECT
+        cat_code
+        FROM category_tree
+        where cat_level = '4'
+        ORDER BY cat_level DESC, parent_code, cat_code
+    </select>
+</mapper>

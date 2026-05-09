@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.purchaseorder.mapper.SeSettlementOrderMapMapper">
+
+    <resultMap id="seSettlementOrderMapMap" type="com.cnpc.shop.purchaseorder.entity.SeSettlementOrderMap">
+        <id property="id" column="id"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedTime" column="updated_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="revision" column="revision"/>
+        <result property="settlementId" column="settlement_id"/>
+        <result property="purchaseOrderId" column="purchase_order_id"/>
+        <result property="reconciliationBatchId" column="reconciliation_batch_id"/>
+        <result property="settleNum" column="settle_num"/>
+    </resultMap>
+
+    <select id="getSettlementOrderPage" resultType="com.cnpc.shop.purchaseorder.vo.SettlementOrderVO">
+        select rorder.purchase_order_no ,rorder.line_item_no ,rorder.supplier_code ,rorder.supplier_name ,
+        rorder.order_confirmation_date ,rorder.material_code ,rorder.material_description ,
+        rorder.measurement_unit ,rorder.tax_included_unit_price ,rorder.order_es_id ,
+        map.id,map.settle_num,map.settle_money,map.purchase_order_id
+        from tb_se_settlement_order_map map
+        inner join tb_se_reconciliation_order rorder on map.purchase_order_id =rorder.id and rorder.del_flag=0
+        <where>
+            map.del_flag=0
+            <if test="query.settlementId !=null and query.settlementId != '' ">
+                and map.settlement_id = #{query.settlementId}
+            </if>
+            <if test="query.purchaseOrderNo !=null and query.purchaseOrderNo != '' ">
+                and rorder.purchase_order_no = #{query.purchaseOrderNo}
+            </if>
+            <if test="query.lineItemNo !=null and query.lineItemNo != '' ">
+                and rorder.line_item_no = #{query.lineItemNo}
+            </if>
+            <if test="query.materialDescription !=null and query.materialDescription != '' ">
+                and rorder.material_description like concat('%',#{query.materialDescription})
+            </if>
+            <if test="query.purchaseOrderIds !=null and query.purchaseOrderIds.size() > 0 ">
+                and map.purchase_order_id in
+                <foreach collection="query.purchaseOrderIds" open="(" close=")" separator="," item="purchaseOrderId">
+                    #{purchaseOrderId}
+                </foreach>
+            </if>
+        </where>
+        order by map.id
+    </select>
+
+    <select id="selectOrderSettleCount" resultType="com.cnpc.shop.purchaseorder.entity.SeSettlementOrderMap">
+        select map.purchase_order_id,sum(map.settle_num) as settle_num from tb_se_settlement_order_map map
+        <where>
+            map.del_flag=0
+            <if test="reconciliationBatchId !=null and reconciliationBatchId != '' ">
+                and map.reconciliation_batch_id = #{reconciliationBatchId}
+            </if>
+        </where>
+        group by map.purchase_order_id
+    </select>
+
+    <select id="selectSettleTotalPrice" resultType="java.math.BigDecimal">
+        select sum(map.settle_money) as settle_money from tb_se_settlement_order_map map
+        <where>
+            map.del_flag=0
+            <if test="reconciliationBatchId !=null and reconciliationBatchId != '' ">
+                and map.reconciliation_batch_id = #{reconciliationBatchId}
+            </if>
+            <if test="settlementId !=null and settlementId != '' ">
+                and map.settlement_id = #{settlementId}
+            </if>
+        </where>
+    </select>
+</mapper>

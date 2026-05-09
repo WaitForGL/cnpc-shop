@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.standardcommodity.mapper.RequestDataStatisticsMapper">
+    <select id="getDemandReporterMonthly" resultType="com.cnpc.shop.standardcommodity.vo.datastatistics.DemandReporterMonthlyVO">
+        SELECT
+            DATE_FORMAT(reporter_submit_date, "%Y-%m") AS monthStr,
+            COUNT(1) AS count
+        FROM
+            tb_needs_request
+        WHERE
+            del_flag = 0
+          AND
+            reporter_submit_date IS NOT NULL
+        <if test="username != null and username != ''">
+            AND created_by = #{username}
+        </if>
+        <if test="deptIds != null and deptIds.size() > 0">
+            AND dept_id in
+            <foreach collection="deptIds" item="item" index="index" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+        </if>
+        GROUP BY
+            DATE_FORMAT(reporter_submit_date, "%Y-%m")
+    </select>
+
+    <select id="getDemandReporterMonthlyAdmin" resultType="com.cnpc.shop.standardcommodity.vo.datastatistics.DemandReporterMonthlyVO">
+        SELECT
+        DATE_FORMAT(enterprise_submit_date, "%Y-%m") AS monthStr,
+        COUNT(1) AS count
+        FROM
+        tb_needs_request
+        WHERE
+        del_flag = 0
+        AND
+        submit_state >= "11"
+        <if test="username != null and username != ''">
+            AND created_by = #{username}
+        </if>
+        <if test="deptIds != null and deptIds.size() > 0">
+            AND dept_id in
+            <foreach collection="deptIds" item="item" index="index" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+        </if>
+        GROUP BY
+        DATE_FORMAT(enterprise_submit_date, "%Y-%m")
+    </select>
+
+    <select id="getRoleOperationClerkMonthly" resultType="com.cnpc.shop.standardcommodity.vo.datastatistics.DemandReporterMonthlyVO">
+        SELECT
+            DATE_FORMAT(a.undertaker_time, "%Y-%m") AS monthStr,
+            COUNT(1) AS count
+        FROM
+            tb_operation_audit a
+            LEFT JOIN tb_needs_request n ON a.needs_request_id = n.id
+        WHERE
+            a.del_flag = 0
+        AND
+        n.submit_state >= "21"
+        AND
+        a.undertaker_id = #{undertakerId}
+        AND NOT EXISTS (
+        SELECT
+        1
+        FROM
+        tb_needs_request_merge m
+        WHERE
+        m.del_flag = 0
+        AND a.needs_request_id = m.merged_need_request_id
+        AND merge_level IN (1)
+        )
+        <if test="mdmCatCodes != null and mdmCatCodes.size() > 0">
+            AND n.mdm_cat_code in
+            <foreach collection="mdmCatCodes" item="item" index="index" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+        </if>
+        GROUP BY
+            DATE_FORMAT(a.undertaker_time, "%Y-%m")
+    </select>
+
+    <select id="getRoleOperationClerkMonthlyAdmin" resultType="com.cnpc.shop.standardcommodity.vo.datastatistics.DemandReporterMonthlyVO">
+        SELECT
+        DATE_FORMAT(a.undertaker_time, "%Y-%m") AS monthStr,
+        COUNT(1) AS count
+        FROM
+        tb_operation_audit a
+        LEFT JOIN tb_needs_request n ON a.needs_request_id = n.id
+        WHERE
+        a.del_flag = 0
+        AND
+        n.submit_state >= "21"
+        AND NOT EXISTS (
+        SELECT
+        1
+        FROM
+        tb_needs_request_merge m
+        WHERE
+        m.del_flag = 0
+        AND a.needs_request_id = m.merged_need_request_id
+        AND merge_level IN (1)
+        )
+        <if test="mdmCatCodes != null and mdmCatCodes.size() > 0">
+            AND n.mdm_cat_code in
+            <foreach collection="mdmCatCodes" item="item" index="index" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+        </if>
+        GROUP BY
+        DATE_FORMAT(a.undertaker_time, "%Y-%m")
+    </select>
+
+    <select id="getRoleLeaderUnitMonthly" resultType="com.cnpc.shop.standardcommodity.vo.datastatistics.DemandReporterMonthlyVO">
+        SELECT
+            DATE_FORMAT(p.audit_time, "%Y-%m") AS monthStr,
+            COUNT(1) AS count
+        FROM
+            tb_operation_batch a
+            LEFT JOIN tb_process_audit_record p ON p.id =
+            (SELECT pi.id FROM tb_process_audit_record pi
+            LEFT JOIN tb_operation_audit oa ON oa.needs_request_id = pi.business_id AND oa.del_flag = 0
+            WHERE pi.audit_status = 44 AND pi.del_flag = 0 AND oa.evaluation_batch_code = a.batch_code LIMIT 1)
+        WHERE
+            a.del_flag = 0
+          AND a.type = 20
+          AND a.state IN ("1","2")
+          AND p.audit_time IS NOT NULL
+        GROUP BY
+            DATE_FORMAT(p.audit_time, "%Y-%m")
+    </select>
+
+    <select id="getRoleManagementTeamMonthly" resultType="com.cnpc.shop.standardcommodity.vo.datastatistics.DemandReporterMonthlyVO">
+        SELECT
+            DATE_FORMAT( bm.suggestion_time, "%Y-%m" ) AS monthStr,
+            COUNT(1) AS count
+        FROM
+            tb_operation_batch a
+            LEFT JOIN tb_evaluation_batch_member bm ON a.batch_code = bm.evaluation_batch_code
+            AND bm.user_name = #{username}
+        WHERE
+            a.del_flag = 0
+          AND bm.del_flag = 0
+          AND bm.user_name = #{username}
+          AND bm.review_status = 1
+        GROUP BY
+            DATE_FORMAT(bm.suggestion_time,"%Y-%m")
+    </select>
+
+    <select id="getRoleYunyingFuheMonthly" resultType="com.cnpc.shop.standardcommodity.vo.datastatistics.DemandReporterMonthlyVO">
+        SELECT
+            DATE_FORMAT( a.review_time, "%Y-%m" ) AS monthStr,
+            COUNT( 1 ) AS count
+        FROM
+            tb_operation_audit a
+        WHERE
+            a.del_flag = 0
+          AND a.review_user_name = #{username}
+          AND NOT EXISTS (
+            SELECT
+            1
+            FROM
+            tb_needs_request_merge m
+            WHERE
+            m.del_flag = 0
+          AND a.needs_request_id = m.merged_need_request_id
+          AND merge_level IN ( 1, 2 )
+            )
+        GROUP BY
+            DATE_FORMAT(a.review_time,"%Y-%m")
+    </select>
+
+    <select id="getRoleEquipmentManagementMonthly" resultType="com.cnpc.shop.standardcommodity.vo.datastatistics.DemandReporterMonthlyVO">
+        SELECT
+            DATE_FORMAT( b.updated_time, "%Y-%m" ) AS monthStr,
+            COUNT(1) AS count
+        FROM
+            tb_operation_batch b
+        WHERE
+            b.del_flag = 0
+          AND b.state = 2
+        GROUP BY
+            DATE_FORMAT(b.updated_time,"%Y-%m")
+    </select>
+</mapper>

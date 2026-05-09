@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.admin.mapper.SysPostMapper">
+
+  <resultMap id="sysPostMap" type="com.cnpc.shop.admin.api.entity.SysPost">
+	 				 <id property="id" column="id"/>
+               		   <result property="revision" column="revision"/>
+                        <result property="createdBy" column="created_by"/>
+                        <result property="createdTime" column="created_time"/>
+                        <result property="updatedBy" column="updated_by"/>
+                        <result property="updatedTime" column="updated_time"/>
+                        <result property="postCode" column="post_code"/>
+                        <result property="postName" column="post_name"/>
+                        <result property="postDetails" column="post_details"/>
+                        <result property="delFlag" column="del_flag"/>
+	  					<result property="createUser" column="create_user"/>
+
+            </resultMap>
+
+
+	<select id="getSysPostPage"
+			resultType="com.cnpc.shop.admin.api.entity.SysPost">
+		select *
+		from sys_post
+		<where>
+			<if test="sysPost.postCode!=null and sysPost.postCode!=''">
+				and post_code like concat ('%',#{sysPost.postCode},'%')
+			</if>
+			<if test="sysPost.postName!=null and sysPost.postName!=''">
+				and post_name like concat ('%',#{sysPost.postName},'%')
+			</if>
+			and tenant_id = #{tenantId}
+			and del_flag = 0
+			order by created_time desc
+		</where>
+
+	</select>
+
+
+	<select id="getList"
+			resultType="com.cnpc.shop.admin.api.entity.SysPost">
+		select *
+		from sys_post
+		<where>
+			<if test="sysPost.postCode!=null and sysPost.postCode!=''">
+				and post_code like concat ('%',#{sysPost.postCode},'%')
+			</if>
+			<if test="sysPost.postName!=null and sysPost.postName!=''">
+				and post_name like concat ('%',#{sysPost.postName},'%')
+			</if>
+			and tenant_id = #{tenantId}
+			and del_flag = 0
+			order by created_time desc
+		</where>
+
+	</select>
+
+	<select id="getListByPostName"
+			resultType="com.cnpc.shop.admin.api.entity.SysPost">
+		select *
+		from sys_post
+		<where>
+			<if test="sysPost.postCode!=null and sysPost.postCode!=''">
+				and post_code like concat ('%',#{sysPost.postCode},'%')
+			</if>
+			<if test="sysPost.postName!=null and sysPost.postName!=''">
+				and post_name = #{sysPost.postName}
+			</if>
+			and tenant_id = #{tenantId}
+			and del_flag = 0
+			order by created_time desc
+		</where>
+
+	</select>
+
+
+	<select id="qrySysPostExcelLists"
+			resultType="com.cnpc.shop.admin.api.dto.SysPostExportDTO">
+		select *
+		from sys_post
+		<where>
+			<if test="sysPost.postId != '' and sysPost.postId != null ">
+				and id in
+				<foreach collection="sysPost.postId.split(',')" item="item" open="(" separator="," close=")">
+					#{item}
+				</foreach>
+			</if>
+
+			<if test="sysPost.postCode!=null and sysPost.postCode!=''">
+				and post_code like concat ('%',#{sysPost.postCode},'%')
+			</if>
+			<if test="sysPost.postName!=null and sysPost.postName!=''">
+				and post_name like concat ('%',#{sysPost.postName},'%')
+			</if>
+			and del_flag = 0
+			and tenant_id = #{sysPost.tenantId}
+			order by created_time desc
+		</where>
+
+	</select>
+
+
+	<update id="updateSysPost" parameterType="java.lang.Long">
+		update
+		sys_post
+		<set>
+			del_flag ="1"
+		</set>
+		<where>
+			<if test="id != null">
+				id =#{id}
+			</if>
+		</where>
+	</update>
+
+	<select id="getSysPostByUserName" resultType="com.cnpc.shop.admin.api.entity.SysPost">
+		SELECT
+			t1.*
+		FROM
+			sys_post t1
+			LEFT JOIN sys_user_post t2 ON t1.id = t2.post_id
+			LEFT JOIN sys_user t3 ON t2.user_id = t3.user_id
+		WHERE
+			t3.username = #{userName};
+	</select>
+</mapper>

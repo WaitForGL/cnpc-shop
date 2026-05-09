@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.standardcommodity.mapper.NeedsRequestAlphaCodeRecordMapper">
+
+    <resultMap id="needsRequestAlphaCodeRecordMap"
+               type="com.cnpc.shop.standardcommodity.entity.NeedsRequestAlphaCodeRecord">
+        <id property="id" column="id"/>
+        <result property="revision" column="revision"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="updatedTime" column="updated_time"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="needsRequestId" column="needs_request_id"/>
+        <result property="startTime" column="start_time"/>
+        <result property="purchaseRecord" column="purchase_record"/>
+        <result property="prodInfoDescription" column="prod_info_description"/>
+        <result property="alphaCode" column="alpha_code"/>
+        <result property="status" column="status"/>
+    </resultMap>
+    <select id="getRecordPage" resultType="com.cnpc.shop.standardcommodity.entity.NeedsRequestAlphaCodeRecord">
+        select record.*, t1.queue_number from tb_needs_request_alpha_code_record as record
+        left JOIN
+        (SELECT
+        (ROW_NUMBER() OVER (ORDER BY start_time) - 1) AS queue_number, id
+        FROM
+        tb_needs_request_alpha_code_record tb
+        WHERE
+        `status` = '0'
+        ORDER BY
+        start_time) T1 on record.id = T1.id
+        <where>
+            <if test="query.purchaseRecord != null and query.purchaseRecord !=''">
+                record.purchase_record = #{query.purchaseRecord}
+            </if>
+            <if test="query.createdBy != null and query.createdBy !=''">
+                record.created_by = #{query.createdBy}
+            </if>
+            <if test="query.status != null and query.status !=''">
+                record.status = #{query.status}
+            </if>
+            <if test="query.alphaCode != null and query.alphaCode !=''">
+                record.alpha_code = #{query.alphaCode}
+            </if>
+            <if test="query.remark != null and query.remark !=''">
+                record.remark like concat('%',#{query.remark},'%')
+            </if>
+            <if test="query.startTimeStart != null and query.startTimeEnd !=null">
+                record.start_time between #{query.startTimeStart} and #{query.startTimeEnd}
+            </if>
+            <if test="query.endTimeStart != null and query.endTimeEnd !=null">
+                record.end_time between #{query.endTimeStart} and #{query.endTimeEnd}
+            </if>
+        </where>
+        order by id desc
+    </select>
+</mapper>

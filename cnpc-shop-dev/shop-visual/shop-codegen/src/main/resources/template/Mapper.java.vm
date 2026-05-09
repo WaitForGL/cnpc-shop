@@ -1,0 +1,15 @@
+package ${package}.${moduleName}.mapper;
+
+import datascope.com.cnpc.shop.common.data.ShopBaseMapper;
+import ${package}.${moduleName}.entity.${className};
+
+/**
+ * ${comments}
+ *
+ * @author ${author}
+ * @date ${datetime}
+ */
+@Mapper
+public interface ${className}Mapper extends ShopBaseMapper<${className}> {
+
+}

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.standardcommodity.mapper.ProductImportPublishBatchMapMapper">
+
+    <resultMap id="productImportPublishBatchMapMap"
+               type="com.cnpc.shop.standardcommodity.entity.ProductImportPublishBatchMap">
+        <id property="id" column="id"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedTime" column="updated_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="revision" column="revision"/>
+        <result property="importPublishBatchCode" column="import_publish_batch_code"/>
+        <result property="importPublishBatchName" column="import_publish_batch_name"/>
+        <result property="mdmEsId" column="mdm_es_id"/>
+    </resultMap>
+</mapper>

@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shop-upms
+  namespace: cnpc-shop-dev  # 资源的名字，在同一个namespace中必须唯一
+  labels:   # 这里是定义Deployment的标签
+    workload.user.cattle.io/workloadselector: deployment-cnpc-shop-dev-shop-upms
+spec:
+  replicas: 1  #启动pod数量
+  strategy:
+    type: RollingUpdate # Recreate：在创建新Pods之前，所有现有的Pods会被杀死 RollingUpdate：滚动升级，逐步替换的策略，同时滚动升级时，支持更多的附加参数
+    rollingUpdate:
+      maxSurge: 1  #maxSurge：1 表示滚动升级时会先启动1个pod
+      maxUnavailable: 1 #maxUnavailable：1 表示滚动升级时允许的最大Unavailable的pod个数，也可以填写比例，maxUnavailable=50%
+  selector:
+    matchLabels:
+      workload.user.cattle.io/workloadselector: deployment-cnpc-shop-dev-shop-upms # 选择关联Deployment标签
+  template:
+    metadata:
+      labels:  # 给Pod定义一个标签，方便其他服务关联这个Pod
+        workload.user.cattle.io/workloadselector: deployment-cnpc-shop-dev-shop-upms
+    spec:
+      containers:
+        - name: shop-upms
+          image: ${CICD_IMAGE}:${CICD_EXECUTION_SEQUENCE}
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 6060
+              protocol: TCP
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: shop-upms
+spec:
+  selector:   # Service 的selector 指定标签 app:nginx 来进行对Pod进行关联 ；(这里的app:nginx就是上面Deployment配置里labels定义的标签 )
+    app: shop-upms
+  ports:
+    - protocol: TCP
+      port: 4000
+      targetPort: 4000
+  type: NodePort

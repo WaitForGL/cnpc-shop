@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.standardcommodity.mapper.NeedsRequestMergeMapper">
+
+    <resultMap id="needsRequestMergeMap" type="com.cnpc.shop.standardcommodity.entity.NeedsRequestMerge">
+        <id property="id" column="id"/>
+        <result property="revision" column="revision"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="updatedTime" column="updated_time"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="mergeLevel" column="merge_level"/>
+        <result property="mainNeedRequestId" column="main_need_request_id"/>
+        <result property="mergedNeedRequestId" column="merged_need_request_id"/>
+        <result property="createdByFullName" column="created_by_full_name"/>
+    </resultMap>
+    <select id="selectAllMergedId" resultType="com.cnpc.shop.standardcommodity.entity.NeedsRequestMerge">
+        WITH recursive r as (
+            select merged_need_request_id, main_need_request_id, merge_level from tb_needs_request_merge
+            <where>
+                main_need_request_id in
+                <foreach collection="mainNeedRequestIdList" item="item" index="index" open="(" close=")" separator=",">
+                    #{item}
+                </foreach>
+                and del_flag = 0
+                <if test="mergeLevelList != null and mergeLevelList.size() > 0">
+                    AND merge_level in
+                    <foreach collection="mergeLevelList" item="item" index="index" open="(" close=")" separator=",">
+                        #{item}
+                    </foreach>
+                </if>
+            </where>
+            union ALL
+            select rmerge.merged_need_request_id, rmerge.main_need_request_id, rmerge.merge_level from tb_needs_request_merge rmerge
+            inner join r on r.merged_need_request_id = rmerge.main_need_request_id and rmerge.del_flag = 0
+        )
+        select * from r
+    </select>
+
+    <select id="selectBatchMergedCount" resultType="com.cnpc.shop.standardcommodity.vo.MergeSumVO">
+        select  c.evaluation_batch_code,count(0) as merge_num from
+        (
+            WITH recursive r as (
+                select merged_need_request_id, main_need_request_id, merge_level,audit.evaluation_batch_code
+                from tb_needs_request_merge left join tb_operation_audit audit
+                on tb_needs_request_merge.main_need_request_id = audit.needs_request_id and audit.del_flag = 0
+                where  tb_needs_request_merge.del_flag = 0  AND tb_needs_request_merge.merge_level in(2,3) and audit.evaluation_batch_code in
+                <foreach collection="evaluationBatchCodes" item="item" index="index" open="(" close=")" separator=",">
+                    #{item}
+                </foreach>
+                union ALL
+                select rmerge.merged_need_request_id, rmerge.main_need_request_id, rmerge.merge_level,r.evaluation_batch_code from tb_needs_request_merge rmerge
+                inner join r on r.merged_need_request_id = rmerge.main_need_request_id and rmerge.del_flag = 0   AND rmerge.merge_level in  (2,3)
+                )
+            select * from r
+        )c  group by c.evaluation_batch_code
+    </select>
+
+    <select id="getFinalMainById" resultType="com.cnpc.shop.standardcommodity.entity.NeedsRequestMerge">
+        WITH recursive r as (
+        select merged_need_request_id, main_need_request_id, merge_level from tb_needs_request_merge
+        <where>
+            merged_need_request_id = #{id}  and del_flag = 0
+        </where>
+        union ALL
+        select rmerge.merged_need_request_id, rmerge.main_need_request_id, rmerge.merge_level from tb_needs_request_merge rmerge
+        inner join r on r.main_need_request_id = rmerge.merged_need_request_id and rmerge.del_flag = 0
+        )
+        select * from r  order by r.merge_level desc
+    </select>
+
+    <select id="selectMerageReuqestId" resultType="java.lang.Long">
+        WITH RECURSIVE merged_tree AS (
+            SELECT
+                merged_need_request_id AS merged_id
+            FROM tb_needs_request_merge
+            WHERE
+                del_flag = 0
+              and main_need_request_id in
+        <foreach collection="mainIds" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+            UNION ALL
+            SELECT
+                t.merged_need_request_id
+            FROM tb_needs_request_merge t
+                     JOIN merged_tree m ON t.main_need_request_id = m.merged_id
+            WHERE
+                t.del_flag = 0
+        )
+        SELECT
+            merged_id
+        FROM merged_tree
+    </select>
+    <select id="selectNeedRequestId"
+            resultType="com.cnpc.shop.standardcommodity.vo.needsrequest.NeedRequestMergedVO">
+                WITH RECURSIVE merged_tree AS (
+            -- 初始查询：获取直接关联的被合并ID
+            SELECT
+                merged_need_request_id AS merged_id,
+                main_need_request_id AS root_id
+            FROM tb_needs_request_merge
+            WHERE
+            del_flag = 0
+            <if test="mainNeedRequestIds and mainNeedRequestIds.size() > 0">
+                and main_need_request_id in
+                <foreach collection="mainNeedRequestIds" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            UNION ALL
+            -- 递归查询：将被合并ID作为新的主ID继续查找
+            SELECT
+                t.merged_need_request_id,
+                m.root_id
+            FROM tb_needs_request_merge t
+            JOIN merged_tree m ON t.main_need_request_id = m.merged_id
+            WHERE
+            t.del_flag = 0
+        )
+
+        -- 最终返回所有关联的merged_id和对应的root_id
+        SELECT
+            root_id AS ainNeedRequestId,
+            GROUP_CONCAT(merged_id) AS allChainsAreMerged
+        FROM merged_tree
+        GROUP BY root_id;
+    </select>
+
+    <!-- 获取所有被合并商品填报单位名称 -->
+    <select id="selectMergaeRequestDeptName" resultType="com.cnpc.shop.standardcommodity.vo.OperationBatchDetailVO">
+        WITH RECURSIVE merged_tree AS (
+            SELECT
+                merged_need_request_id AS merged_id,
+                main_need_request_id AS root_id
+            FROM tb_needs_request_merge
+            WHERE
+                del_flag = 0
+              and main_need_request_id in
+        <foreach collection="mainIds" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+            UNION ALL
+            SELECT
+                t.merged_need_request_id,
+                m.root_id
+            FROM tb_needs_request_merge t
+                     JOIN merged_tree m ON t.main_need_request_id = m.merged_id
+            WHERE
+                t.del_flag = 0
+        )
+        select root_id as id, GROUP_CONCAT(create_user_dept_name) as create_user_dept_name from merged_tree m left join tb_needs_request r on r.id = m.merged_id GROUP BY root_id;
+    </select>
+</mapper>

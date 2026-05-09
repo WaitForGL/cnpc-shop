@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.purchaseorder.mapper.OverduePurchaseEditLogMapper">
+    <select id="getPage" resultType="com.cnpc.shop.purchaseorder.entity.OverduePurchaseEditLog">
+        select * from tb_overdue_purchase_edit_log
+        <where>
+            <if test="query.orderEsId !=null and query.orderEsId !=''">
+                order_es_id = #{query.orderEsId}
+            </if>
+        </where>
+        order by id desc
+    </select>
+</mapper>

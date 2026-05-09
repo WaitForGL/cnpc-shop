@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.purchaseorder.mapper.SeRetrieveMoneyMapper">
+
+    <resultMap id="seRetrieveMoneyMap" type="com.cnpc.shop.purchaseorder.entity.SeRetrieveMoney">
+        <id property="id" column="id"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedTime" column="updated_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="revision" column="revision"/>
+        <result property="retrieveMoneyCode" column="retrieve_money_code"/>
+        <result property="retrieveMoneyName" column="retrieve_money_name"/>
+        <result property="supplierCode" column="supplier_code"/>
+        <result property="supplierName" column="supplier_name"/>
+        <result property="supplierContact" column="supplier_contact"/>
+        <result property="supplierContactPhone" column="supplier_contact_phone"/>
+        <result property="receivedAmount" column="received_amount"/>
+        <result property="receivedRecord" column="received_record"/>
+        <result property="createdByFullName" column="created_by_full_name"/>
+        <result property="updatedByFullName" column="updated_by_full_name"/>
+    </resultMap>
+    <select id="getSeRetrieveMoneyPage" resultType="com.cnpc.shop.purchaseorder.entity.SeRetrieveMoney">
+        select * from tb_se_retrieve_money money
+        <where>
+            money.del_flag = 0
+            <if test="query.retrieveMoneyCode !=null and query.retrieveMoneyCode !=''">
+                and money.retrieve_money_code like concat('%',#{query.retrieveMoneyCode})
+            </if>
+            <if test="query.retrieveMoneyName !=null and query.retrieveMoneyName !=''">
+                and money.retrieve_money_name like concat('%',#{query.retrieveMoneyName})
+            </if>
+            <if test="query.supplierCode !=null and query.supplierCode !=''">
+                and money.supplier_code like concat('%',#{query.supplierCode})
+            </if>
+            <if test="query.supplierName !=null and query.supplierName !=''">
+                and money.supplier_name like concat('%',#{query.supplierName})
+            </if>
+            <if test="query.receivedRecord !=null and query.receivedRecord !=''">
+                and money.received_record like concat('%',#{query.receivedRecord})
+            </if>
+            <if test="query.createdTimeStart != null and query.createdTimeEnd !=null">
+                and money.created_time between #{query.createdTimeStart} and #{query.createdTimeEnd}
+            </if>
+            <if test="query.retrieveTimeStart != null and query.retrieveTimeEnd !=null">
+                and money.retrieve_time between #{query.retrieveTimeStart} and #{query.retrieveTimeEnd}
+            </if>
+        </where>
+        order by money.id desc
+    </select>
+    <select id="selectMaxRetrieveMoneyCodeNum" resultType="java.lang.Integer">
+        SELECT MAX(CAST(SUBSTRING(retrieve_money_code, LOCATE(#{retrieveMoneyPre}, retrieve_money_code) + 10) AS UNSIGNED)) AS max_serial_number
+        FROM tb_se_retrieve_money
+        where retrieve_money_code LIKE concat( #{retrieveMoneyPre}, '%' )  AND del_flag = 0
+    </select>
+</mapper>

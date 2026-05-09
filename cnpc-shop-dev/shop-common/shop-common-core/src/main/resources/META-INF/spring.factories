@@ -1,0 +1,5 @@
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
+  com.cnpc.shop.common.core.config.JacksonConfig,\
+  com.cnpc.shop.common.core.config.MessageSourceConfig,\
+  com.cnpc.shop.common.core.config.RestTemplateConfig,\
+  com.cnpc.shop.common.core.util.SpringContextHolder

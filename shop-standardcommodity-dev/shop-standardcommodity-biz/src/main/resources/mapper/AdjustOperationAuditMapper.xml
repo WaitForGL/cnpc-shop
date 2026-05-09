@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.standardcommodity.mapper.AdjustOperationAuditMapper">
+
+  <resultMap id="adjustOperationAuditMap" type="com.cnpc.shop.standardcommodity.entity.AdjustOperationAudit">
+                  <id property="id" column="id"/>
+                        <result property="createdBy" column="created_by"/>
+                        <result property="updatedBy" column="updated_by"/>
+                        <result property="createdTime" column="created_time"/>
+                        <result property="updatedTime" column="updated_time"/>
+                        <result property="delFlag" column="del_flag"/>
+                        <result property="deptId" column="dept_id"/>
+                        <result property="tenantId" column="tenant_id"/>
+                        <result property="revision" column="revision"/>
+                        <result property="operationRemark" column="operation_remark"/>
+                        <result property="auditState" column="audit_state"/>
+                        <result property="auditTime" column="audit_time"/>
+                        <result property="auditRemark" column="audit_remark"/>
+                        <result property="undertakerId" column="undertaker_id"/>
+                        <result property="undertakerName" column="undertaker_name"/>
+                        <result property="undertakerFullName" column="undertaker_full_name"/>
+                        <result property="undertakerTime" column="undertaker_time"/>
+                        <result property="exportBatchCode" column="export_batch_code"/>
+                        <result property="exportBatchTime" column="export_batch_time"/>
+                        <result property="needsRequestId" column="needs_request_id"/>
+                        <result property="approvalBatchCode" column="approval_batch_code"/>
+                        <result property="finalRejection" column="final_rejection"/>
+                        <result property="firstInstanceRejection" column="first_instance_rejection"/>
+                        <result property="evaluationBatchName" column="evaluation_batch_name"/>
+                        <result property="evaluationBatchCode" column="evaluation_batch_code"/>
+                        <result property="evaluationInBatchNo" column="evaluation_in_batch_no"/>
+                        <result property="evaluationState" column="evaluation_state"/>
+                        <result property="evaluationRemark" column="evaluation_remark"/>
+                        <result property="evaluationUserId" column="evaluation_user_id"/>
+                        <result property="evaluationUserName" column="evaluation_user_name"/>
+                        <result property="evaluationTime" column="evaluation_time"/>
+                        <result property="evaluationUserFullName" column="evaluation_user_full_name"/>
+                        <result property="reviewUserName" column="review_user_name"/>
+                        <result property="reviewUserFullName" column="review_user_full_name"/>
+                        <result property="reviewTime" column="review_time"/>
+                        <result property="deduplicationCompleted" column="deduplication_completed"/>
+                        <result property="whetherRegulationsReview" column="whether_regulations_review"/>
+                        <result property="regulationsReviewTime" column="regulations_review_time"/>
+                        <result property="regulationsReviewUserName" column="regulations_review_user_name"/>
+                        <result property="regulationsReviewFullName" column="regulations_review_full_name"/>
+                        <result property="regulationsReviewState" column="regulations_review_state"/>
+                        <result property="regulationsReviewLevel" column="regulations_review_level"/>
+                        <result property="finalTrusteeUserName" column="final_trustee_user_name"/>
+                        <result property="finalTrusteeFullName" column="final_trustee_full_name"/>
+                        <result property="trusteeTime" column="trustee_time"/>
+            </resultMap>
+      <select id="getOperationProductGroupPageAdjust"
+              resultType="com.cnpc.shop.standardcommodity.vo.OperationProductGroupVO">
+            SELECT
+            req.id AS min_id,
+            req.reporter_submit_date AS originSubmitTime,
+            req.reporter_submit_date AS initialSubmissionTime,
+            create_user_dept_name as enterpriseSubmitDeptName,
+            req.base_price as base_price,
+            req.purchase_record AS purchase_record,
+            req.id AS requestIds,
+            <foreach collection="query.fieldList" item="item" index="index" open="" close="" separator=",">
+                  req.${item}
+            </foreach>
+            FROM
+            tb_adjust_needs_request req
+            WHERE
+            req.del_flag = 0
+            AND
+            req.id IS NOT NULL
+            <if test="query.auditState != null and query.auditState != ''">
+                  and req.submit_state = #{query.auditState}
+            </if>
+            <if test="query.ownMdmCodes!=null and query.ownMdmCodes.size() > 0 ">
+                  and req.mdm_cat_code in
+                  <foreach collection="query.ownMdmCodes" item="item" open="(" separator="," close=")">
+                        #{item}
+                  </foreach>
+            </if>
+            <if test="query.prodInfoGoodsType != null and query.prodInfoGoodsType != ''">
+                  and req.prod_info_goods_type = #{query.prodInfoGoodsType}
+            </if>
+            <if test="query.prodInfoGoodsTypeCode != null and query.prodInfoGoodsTypeCode != ''">
+                  and req.prod_info_goods_type_code = #{query.prodInfoGoodsTypeCode}
+            </if>
+            <if test="query.prodInfoGoodsTypeName != null and query.prodInfoGoodsTypeName != ''">
+                  and req.prod_info_goods_type_name = #{query.prodInfoGoodsTypeName}
+            </if>
+            <if test="query.prodInfoBarCode != null and query.prodInfoBarCode != ''">
+                  and req.prod_info_bar_code LIKE CONCAT('%',#{query.prodInfoBarCode},'%')
+            </if>
+            <if test="query.prodInfoName != null and query.prodInfoName != ''">
+                  and req.prod_info_name LIKE CONCAT('%',#{query.prodInfoName},'%')
+            </if>
+            <if test="query.prodInfoBrand != null and query.prodInfoBrand != ''">
+                  and req.prod_info_brand LIKE CONCAT('%',#{query.prodInfoBrand},'%')
+            </if>
+            <if test="query.prodInfoModel != null and query.prodInfoModel != ''">
+                  and req.prod_info_model LIKE CONCAT('%',#{query.prodInfoModel},'%')
+            </if>
+            <if test="query.prodInfoSpecifications != null and query.prodInfoSpecifications != ''">
+                  and req.prod_info_specifications LIKE CONCAT('%',#{query.prodInfoSpecifications},'%')
+            </if>
+            <if test="query.prodInfoUnit != null and query.prodInfoUnit != ''">
+                  and req.prod_info_unit = #{query.prodInfoUnit}
+            </if>
+            <if test="query.prodInfoPackingSize != null and query.prodInfoPackingSize != ''">
+                  and req.prod_info_packing_size LIKE CONCAT('%',#{query.prodInfoPackingSize},'%')
+            </if>
+            <if test="query.prodInfoColor != null and query.prodInfoColor != ''">
+                  and req.prod_Info_color LIKE CONCAT('%',#{query.prodInfoColor},'%')
+            </if>
+            <if test="query.prodInfoWeight != null and query.prodInfoWeight != ''">
+                  and req.prod_Info_weight LIKE CONCAT('%',#{query.prodInfoWeight},'%')
+            </if>
+            <if test="query.prodInfoMaterial != null and query.prodInfoMaterial != ''">
+                  and req.prod_Info_material LIKE CONCAT('%',#{query.prodInfoMaterial},'%')
+            </if>
+            <if test="query.prodInfoPower != null and query.prodInfoPower != ''">
+                  and req.prod_Info_power LIKE CONCAT('%',#{query.prodInfoPower},'%')
+            </if>
+            <if test="query.prodInfoVoltage != null and query.prodInfoVoltage != ''">
+                  and req.prod_Info_voltage LIKE CONCAT('%',#{query.prodInfoVoltage},'%')
+            </if>
+            <if test="query.prodInfoCapacity != null and query.prodInfoCapacity != ''">
+                  and req.prod_Info_capacity LIKE CONCAT('%',#{query.prodInfoCapacity},'%')
+            </if>
+            <if test="query.prodInfoOtherRequirements != null and query.prodInfoOtherRequirements != ''">
+                  and req.prod_info_other_requirements LIKE CONCAT('%',#{query.prodInfoOtherRequirements},'%')
+            </if>
+            ORDER BY req.reporter_submit_date ASC,req.id ASC
+      </select>
+</mapper>

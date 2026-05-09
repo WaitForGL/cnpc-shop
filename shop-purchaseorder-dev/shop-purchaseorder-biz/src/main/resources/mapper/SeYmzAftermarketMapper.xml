@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.purchaseorder.mapper.SeYmzAftermarketMapper">
+
+    <resultMap id="seYmzAftermarketMap" type="com.cnpc.shop.purchaseorder.entity.SeYmzAftermarket">
+        <id property="id" column="id"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedTime" column="updated_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="revision" column="revision"/>
+        <result property="orderNo" column="order_no"/>
+        <result property="supplierName" column="supplier_name"/>
+        <result property="returnReason" column="return_reason"/>
+        <result property="returnInitiator" column="return_initiator"/>
+        <result property="contactInfo" column="contact_info"/>
+        <result property="returnAddress" column="return_address"/>
+        <result property="productCode" column="product_code"/>
+        <result property="productName" column="product_name"/>
+        <result property="returnQuantity" column="return_quantity"/>
+        <result property="initiationTime" column="initiation_time"/>
+    </resultMap>
+    <select id="getSaleQuantityOnSupplierCode"
+            resultType="com.cnpc.shop.purchaseorder.dto.SeYmzAftermarketQuantityDTO">
+        select order_es_id, sum(COALESCE(return_quantity,0)) as return_quantity from tb_se_ymz_aftermarket
+        <where>
+            del_flag = 0
+            and supplier_code = #{supplierCode}
+            GROUP BY order_es_id
+        </where>
+    </select>
+    <select id="getSaleQuantityOnPurchaseOrderNos"
+            resultType="com.cnpc.shop.purchaseorder.dto.SeYmzAftermarketQuantityDTO">
+        select order_es_id, sum(COALESCE(return_quantity,0)) as return_quantity from tb_se_ymz_aftermarket
+        <where>
+            del_flag = 0
+            and purchase_order_no in <foreach collection="purchaseOrderNos" open="(" separator="," close=")" item="orderNo">
+            #{orderNo}
+        </foreach>
+            GROUP BY order_es_id
+        </where>
+    </select>
+    <select id="queryYmzAfterPageOnOrderNoLineNo"
+            resultType="com.cnpc.shop.purchaseorder.entity.SeYmzAftermarket">
+        SELECT
+            *
+        FROM
+            tb_se_ymz_aftermarket
+        WHERE
+            del_flag = 0
+            and CONCAT(order_no, '-', line_item_no) IN
+        <foreach collection="orderNoAndLineNos" item="data" open="(" separator="," close=")">
+            #{data}
+        </foreach>
+        <if test="startTime != null and startTime != '' and endTime != null and endTime != ''">
+            AND import_time BETWEEN #{startTime} AND #{endTime}
+        </if>
+    </select>
+    <select id="queryYmzAfterListOnOrderNoLineNo"
+            resultType="com.cnpc.shop.purchaseorder.entity.SeYmzAftermarket">
+        SELECT
+        *
+        FROM
+        tb_se_ymz_aftermarket
+        WHERE
+        del_flag = 0
+        and CONCAT(order_no, '-', line_item_no) IN
+        <foreach collection="orderNoAndLineNos" item="data" open="(" separator="," close=")">
+            #{data}
+        </foreach>
+        <if test="startTime != null and startTime != '' and endTime != null and endTime != ''">
+            AND import_time BETWEEN #{startTime} AND #{endTime}
+        </if>
+    </select>
+</mapper>

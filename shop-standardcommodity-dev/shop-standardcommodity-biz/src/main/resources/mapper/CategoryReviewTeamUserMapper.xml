@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.standardcommodity.mapper.CategoryReviewTeamUserMapper">
+
+    <resultMap id="categoryReviewTeamUserMap" type="com.cnpc.shop.standardcommodity.entity.CategoryReviewTeamUser">
+        <id property="id" column="id"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedTime" column="updated_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="revision" column="revision"/>
+        <result property="reviewTeamId" column="review_team_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="userName" column="user_name"/>
+        <result property="userFullName" column="user_full_name"/>
+    </resultMap>
+    <delete id="physicalDelByReviewTeamId">
+        delete from tb_category_review_team_user where review_team_id = #{reviewTeamId}
+    </delete>
+    <select id="selectMaxLevel" resultType="java.lang.Integer">
+        SELECT max(review_level)
+        FROM tb_category_review_team_user
+        WHERE del_flag = 0
+          AND review_team_id IN (SELECT review_team_id
+                                 FROM tb_category_review_team_user
+                                 WHERE del_flag = 0
+                                   AND user_id = #{userId})
+
+
+    </select>
+    <select id="selectTeamNameByUserName"
+            resultType="com.cnpc.shop.standardcommodity.entity.CategoryReviewTeamUser">
+        select cuser.*,cteam.team_name from tb_category_review_team_user cuser inner join tb_category_review_team cteam
+        on cuser.review_team_id = cteam.id and cteam.del_flag=0
+        <where>
+            cuser.del_flag=0
+            <if test="userNames != null and userNames.size() > 0">
+                and cuser.user_name in
+                <foreach collection="userNames" item="item" index="index" open="(" close=")" separator=",">
+                    #{item}
+                </foreach>
+            </if>
+        </where>
+    </select>
+</mapper>

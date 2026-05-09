@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.standardcommodity.mapper.NeedsRequestMdgAttrMapper">
+
+    <resultMap id="needsRequestMdgAttrMap" type="com.cnpc.shop.standardcommodity.entity.NeedsRequestMdgAttr">
+        <id property="id" column="id"/>
+        <result property="revision" column="revision"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="updatedTime" column="updated_time"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="attrCode" column="attr_code"/>
+        <result property="attrValue" column="attr_value"/>
+        <result property="attrValueDescriptionEn" column="attr_value_description_en"/>
+        <result property="attrValueDescriptionZh" column="attr_value_description_zh"/>
+        <result property="attrLevel" column="attr_level"/>
+        <result property="catCode" column="cat_code"/>
+        <result property="mdgOperationRemark" column="mdg_operation_remark"/>
+        <result property="enable" column="enable"/>
+        <result property="needsRequestId" column="needs_request_id"/>
+    </resultMap>
+
+    <select id="selectNeedsRequestIds" resultType="com.cnpc.shop.standardcommodity.entity.NeedsRequestMdgAttr">
+        SELECT needs_request_id
+        FROM (SELECT attr.needs_request_id,
+                     attr.updated_time,
+                     ROW_NUMBER() OVER ( PARTITION BY attr.needs_request_id ORDER BY attr.updated_time DESC ) AS rn
+              FROM tb_needs_request_mdg_attr attr
+              WHERE attr.del_flag = 0
+                AND attr.ENABLE = '0') AS subquery
+        WHERE rn = 1
+        ORDER BY updated_time DESC
+    </select>
+    <select id="getMaxAttrNum" resultType="java.lang.Integer">
+        select ifnull(max(tmp.inum),0) from (
+        select needs_request_id,count(0) as inum from tb_needs_request_mdg_attr
+        <where>
+            del_flag = 0
+            <if test="requestIds != null and requestIds.size() > 0">
+                and needs_request_id in
+                <foreach collection="requestIds" item="item" index="index" open="(" close=")" separator=",">
+                    #{item}
+                </foreach>
+            </if>
+        </where>
+        group by needs_request_id)tmp
+        order by tmp.inum desc limit 1
+    </select>
+</mapper>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.purchaseorder.mapper.MetaLogisticsSignMapper">
+
+    <resultMap id="metaLogisticsSignMap" type="com.cnpc.shop.purchaseorder.entity.MetaLogisticsSign">
+        <id property="id" column="id"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="revision" column="revision"/>
+        <result property="sourceEcpLogisticsSignId" column="source_ecp_logistics_sign_id"/>
+        <result property="sourceEcpLogisticsNo" column="source_ecp_logistics_no"/>
+        <result property="expressName" column="express_name"/>
+        <result property="expressTime" column="express_time"/>
+        <result property="expressNo" column="express_no"/>
+        <result property="deliverTime" column="deliver_time"/>
+        <result property="receiveTime" column="receive_time"/>
+        <result property="receiveDesc" column="receive_desc"/>
+    </resultMap>
+    <delete id="physicalDelOnEcpIdAndSource">
+        DELETE FROM tb_meta_logistics_sign WHERE source_ecp_logistics_sign_id IN
+        <foreach collection="sourceEcpLogisticsSignIds" open="(" close=")" separator="," item="id">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

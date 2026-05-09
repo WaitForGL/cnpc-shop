@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.standardcommodity.mapper.OperationBatchMapper">
+
+  <resultMap id="operationBatchMap" type="com.cnpc.shop.standardcommodity.entity.OperationBatch">
+                  <id property="id" column="id"/>
+                        <result property="createdBy" column="created_by"/>
+                        <result property="updatedBy" column="updated_by"/>
+                        <result property="createdTime" column="created_time"/>
+                        <result property="updatedTime" column="updated_time"/>
+                        <result property="delFlag" column="del_flag"/>
+                        <result property="deptId" column="dept_id"/>
+                        <result property="tenantId" column="tenant_id"/>
+                        <result property="revision" column="revision"/>
+                        <result property="batchCode" column="batch_code"/>
+                        <result property="batchName" column="batch_name"/>
+                        <result property="type" column="type"/>
+                        <result property="state" column="state"/>
+            </resultMap>
+
+    <select id="operationBatchDetail" resultType="com.cnpc.shop.standardcommodity.vo.OperationBatchDetailVO">
+        select r.id, r.third_party_product_id, r.third_party_product_source, r.third_party_product_brand, r.needs_request_third_product_id, r.purchase_record,
+        CASE r.submission_type
+        WHEN '1' THEN
+        (select CONCAT('https://item.jd.com/',ware_id,'.html') from tb_needs_request_third_product where id = r.needs_request_third_product_id)
+        ELSE
+        reference_goods_link
+        END as reference_goods_link,
+        r.mdg_cat_code, r.mdg_cat_name, r.mdg_unit_code, r.mdg_unit, r.mdg_category_attributive_json, r.mdg_info, r.mdm_id, r.mdm_cat_code, r.mdm_cat_name,
+        r.mdm_unit_code, r.mdm_unit, r.mdm_category_attributive_json, r.mdm_info, r.submission_type, r.reference_goods_platform,
+        r.reference_goods_price, r.prod_info_goods_type, r.prod_info_goods_type_dict, r.prod_info_goods_type_code, r.prod_info_goods_type_name, r.prod_info_bar_code,
+        r.prod_info_name, r.prod_info_brand, r.prod_info_model, r.prod_Info_specifications, r.prod_Info_unit, r.prod_Info_packing_size, r.prod_Info_color, r.prod_Info_weight,
+        r.prod_Info_material, r.prod_Info_power, r.prod_Info_voltage, r.prod_Info_capacity, r.prod_info_other_requirements, r.prod_info_description, r.create_user_full_name,
+        r.create_user_dept_name, r.create_user_phone, r.enterprise_audit_remark, r.submit_state, r.reporter_submit_date, r.enterprise_submit_user, r.enterprise_submit_user_full_name,
+        r.enterprise_submit_date, r.base_price, r.whether_market_generality, r.whether_violate_tender_ban,
+        a.evaluation_state, a.evaluation_remark, a.evaluation_user_name, a.evaluation_in_batch_no, a.undertaker_full_name, a.undertaker_time, a.operation_remark,
+        a.approval_batch_code, a.evaluation_batch_code, a.evaluation_user_full_name, a.evaluation_time,
+        (SELECT GROUP_CONCAT(CONCAT(ar.auditor_full_name, ':', IF(TRIM(ar.audit_remark) = '', ar.audit_status_name, ar.audit_remark)) SEPARATOR ',') AS result FROM tb_process_audit_record ar where ar.del_flag = 0 and ar.business_id = r.id and ar.audit_user_role_name = '组长单位') as review_remark
+        from tb_operation_audit a left join tb_needs_request r on a.needs_request_id = r.id and r.del_flag = 0
+        where a.del_flag = 0 and a.evaluation_batch_code = #{query.batchCode}
+        <if test="query.submitState != null and query.submitState != ''">
+            and r.submit_state = #{query.submitState}
+        </if>
+        <if test="query.evaluationState != null and query.evaluationState != '' and query.evaluationState == '1'">
+            and a.evaluation_state in ('0', '1')
+        </if>
+        <if test="query.evaluationState != null and query.evaluationState != '' and query.evaluationState == '2'">
+            and a.evaluation_state = '2'
+        </if>
+        <if test="null != query.mdgCodes and query.mdgCodes != ''">
+            AND r.mdg_cat_code IN
+            <foreach collection="query.mdgCodes.split(',')" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="query.thirdPartyProductBrand != null and query.thirdPartyProductBrand != ''">
+            and r.third_party_product_brand LIKE CONCAT('%',#{query.thirdPartyProductBrand},'%')
+        </if>
+        <if test="query.referenceGoodsPlatform != null and query.referenceGoodsPlatform != ''">
+            and r.reference_goods_platform = #{query.referenceGoodsPlatform}
+        </if>
+        <if test="query.prodInfoGoodsType != null and query.prodInfoGoodsType != ''">
+            and r.prod_info_goods_type LIKE CONCAT('%',#{query.prodInfoGoodsType},'%')
+        </if>
+        <if test="query.prodInfoGoodsTypeCode != null and query.prodInfoGoodsTypeCode != ''">
+            and r.prod_info_goods_type_code LIKE CONCAT('%',#{query.prodInfoGoodsTypeCode},'%')
+        </if>
+        <if test="query.prodInfoGoodsTypeName != null and query.prodInfoGoodsTypeName != ''">
+            and r.prod_info_goods_type_name LIKE CONCAT('%',#{query.prodInfoGoodsTypeName},'%')
+        </if>
+        <if test="query.prodInfoBarCode != null and query.prodInfoBarCode != ''">
+            and r.prod_info_bar_code LIKE CONCAT('%',#{query.prodInfoBarCode},'%')
+        </if>
+        <if test="query.prodInfoName != null and query.prodInfoName != ''">
+            and r.prod_info_name LIKE CONCAT('%',#{query.prodInfoName},'%')
+        </if>
+        <if test="query.prodInfoBrand != null and query.prodInfoBrand != ''">
+            and r.prod_info_brand LIKE CONCAT('%',#{query.prodInfoBrand},'%')
+        </if>
+        <if test="query.prodInfoModel != null and query.prodInfoModel != ''">
+            and r.prod_info_model LIKE CONCAT('%',#{query.prodInfoModel},'%')
+        </if>
+        <if test="query.prodInfoSpecifications != null and query.prodInfoSpecifications != ''">
+            and r.prod_info_specifications LIKE CONCAT('%',#{query.prodInfoSpecifications},'%')
+        </if>
+        <if test="query.prodInfoUnit != null and query.prodInfoUnit != ''">
+            and r.prod_info_unit LIKE CONCAT('%',#{query.prodInfoUnit},'%')
+        </if>
+        <if test="query.prodInfoPackingSize != null and query.prodInfoPackingSize != ''">
+            and r.prod_info_packing_size LIKE CONCAT('%',#{query.prodInfoPackingSize},'%')
+        </if>
+        <if test="query.prodInfoColor != null and query.prodInfoColor != ''">
+            and r.prod_Info_color LIKE CONCAT('%',#{query.prodInfoColor},'%')
+        </if>
+        <if test="query.prodInfoWeight != null and query.prodInfoWeight != ''">
+            and r.prod_Info_weight LIKE CONCAT('%',#{query.prodInfoWeight},'%')
+        </if>
+        <if test="query.prodInfoMaterial != null and query.prodInfoMaterial != ''">
+            and r.prod_Info_material LIKE CONCAT('%',#{query.prodInfoMaterial},'%')
+        </if>
+        <if test="query.prodInfoPower != null and query.prodInfoPower != ''">
+            and r.prod_Info_power LIKE CONCAT('%',#{query.prodInfoPower},'%')
+        </if>
+        <if test="query.prodInfoVoltage != null and query.prodInfoVoltage != ''">
+            and r.prod_Info_voltage LIKE CONCAT('%',#{query.prodInfoVoltage},'%')
+        </if>
+        <if test="query.prodInfoCapacity != null and query.prodInfoCapacity != ''">
+            and r.prod_Info_capacity LIKE CONCAT('%',#{query.prodInfoCapacity},'%')
+        </if>
+        <if test="query.prodInfoOtherRequirements != null and query.prodInfoOtherRequirements != ''">
+            and r.prod_info_other_requirements LIKE CONCAT('%',#{query.prodInfoOtherRequirements},'%')
+        </if>
+        <if test="query.reporterSubmitDateStart != null and query.reporterSubmitDateEnd != null">
+            and r.reporter_submit_date between #{query.reporterSubmitDateStart} and #{query.reporterSubmitDateEnd}
+        </if>
+        <if test="query.purchaseRecord != null and query.purchaseRecord != ''">
+            and r.purchase_record = #{query.purchaseRecord}
+        </if>
+        <if test="query.createUserDeptName != null and query.createUserDeptName != ''">
+            and r.create_user_dept_name LIKE CONCAT('%',#{query.createUserDeptName},'%')
+        </if>
+        <if test="query.deptId != null and query.deptId != ''">
+            and r.dept_id = #{query.deptId}
+        </if>
+        order by a.evaluation_in_batch_no asc
+    </select>
+    <select id="batchPageOnBusinessStateAndMdmCode"
+            resultType="com.cnpc.shop.standardcommodity.entity.OperationBatch">
+        SELECT ob.*, sub.businessNum
+        FROM tb_operation_batch ob
+                 INNER JOIN (
+            SELECT oa.evaluation_batch_code, COUNT(*) as businessNum
+            FROM tb_operation_audit oa
+                     INNER JOIN tb_needs_request nr
+                                ON oa.needs_request_id = nr.id
+                                    AND oa.del_flag = 0
+                                    AND nr.del_flag = 0
+        GROUP BY oa.evaluation_batch_code
+        ) AS sub
+        ON ob.batch_code = sub.evaluation_batch_code
+        ${ew.customSqlSegment}
+    </select>
+
+    <select id="batchPageOnBusinessState"
+            resultType="com.cnpc.shop.standardcommodity.entity.OperationBatch">
+        SELECT ob.*, sub.businessNum
+        FROM tb_operation_batch ob
+                INNER JOIN (
+            SELECT oa.approval_batch_code, COUNT(*) as businessNum
+            FROM tb_operation_audit oa
+                INNER JOIN tb_needs_request nr
+                    ON oa.needs_request_id = nr.id
+                    AND oa.del_flag = 0
+                    AND nr.del_flag = 0
+                    AND nr.submit_state = #{businessState}
+                GROUP BY oa.approval_batch_code
+        ) AS sub
+        ON ob.batch_code = sub.approval_batch_code
+        ${ew.customSqlSegment}
+    </select>
+
+    <!-- 统计商品总数 -->
+    <select id="totalCountRequest" resultType="com.cnpc.shop.standardcommodity.vo.TotalCountOperationBatchVO">
+        select count(*) as num, evaluation_batch_code from tb_operation_audit
+        where del_flag = 0
+        and evaluation_batch_code in
+        <foreach collection="batchs"  item="item" open="(" separator="," close=")">
+            #{item.batchCode}
+        </foreach>
+        group by evaluation_batch_code
+    </select>
+
+    <!-- 统计商品状态数量 -->
+    <select id="totalCountRequestState" resultType="com.cnpc.shop.standardcommodity.vo.TotalCountOperationBatchVO">
+        select r.submit_state, a.evaluation_batch_code, count(*) as num from tb_operation_audit a left join tb_needs_request r
+        on a.needs_request_id = r.id where a.del_flag = 0
+        and a.evaluation_batch_code in
+        <foreach collection="batchs"  item="item" open="(" separator="," close=")">
+            #{item.batchCode}
+        </foreach>
+        group by r.submit_state, a.evaluation_batch_code
+    </select>
+
+    <!-- 统计疑义数量 -->
+    <select id="totalCountBatchEvaluationState" resultType="com.cnpc.shop.standardcommodity.vo.TotalCountOperationBatchVO">
+        select evaluation_state, evaluation_batch_code, count(*) as num from tb_operation_audit
+        where  del_flag = 0
+        and evaluation_batch_code in
+        <foreach collection="batchs"  item="item" open="(" separator="," close=")">
+            #{item.batchCode}
+        </foreach>
+        group by evaluation_state, evaluation_batch_code
+    </select>
+    <select id="queryLeaderUnitPendingPage" resultType="com.cnpc.shop.standardcommodity.entity.OperationBatch">
+        SELECT * FROM tb_operation_batch ob INNER JOIN (
+            SELECT audit.approval_batch_code
+            FROM
+                tb_operation_audit audit
+                    INNER JOIN tb_needs_request request ON audit.needs_request_id = request.id and request.submit_state='25'
+                    LEFT JOIN tb_needs_request_merge merged ON audit.needs_request_id = merged.merged_need_request_id
+                    AND merged.del_flag = 0
+            WHERE
+                audit.del_flag = 0
+              AND request.del_flag = 0
+              AND merged.id IS NULL
+              AND request.submit_state='25'
+            group by audit.approval_batch_code
+        ) T1
+        ON ob.batch_code = T1.approval_batch_code
+            ${ew.customSqlSegment}
+    </select>
+    <select id="queryManagementGroupPage" resultType="com.cnpc.shop.standardcommodity.entity.OperationBatch">
+        select ob.*, ebm.user_name, ebm.review_status
+        from tb_evaluation_batch_member ebm
+        INNER JOIN tb_operation_batch ob
+        ON ebm.del_flag = 0 and ob.del_flag = 0 and ebm.evaluation_batch_code = ob.batch_code and ob.type = '20' and ob.state in ('0','1','2','3','4', '5', '6')
+        where ob.del_flag = 0 and user_name = #{username}
+        <if test='query.listState != null and query.listState == "0"'>
+            and state = '0' and ebm.review_status = '0'
+        </if>
+        <if test='query.listState != null and query.listState == "1"'>
+            and ebm.review_status = '1'
+        </if>
+        <if test="query.batchCode != null and query.batchCode != ''">
+            and ob.batch_code LIKE CONCAT('%',#{query.batchCode},'%')
+        </if>
+        <if test="query.batchName != null and query.batchName != ''">
+            and ob.batch_name LIKE CONCAT('%',#{query.batchName},'%')
+        </if>
+    </select>
+
+    <select id="selectStartPublicityData" resultType="com.cnpc.shop.standardcommodity.vo.OperationBatchDetailVO">
+        select r.id, r.third_party_product_id, r.third_party_product_source, r.third_party_product_brand, r.needs_request_third_product_id, r.purchase_record,
+        CASE r.submission_type
+        WHEN '1' THEN
+        (select CONCAT('https://item.jd.com/',ware_id,'.html') from tb_needs_request_third_product where id = r.needs_request_third_product_id)
+        ELSE
+        reference_goods_link
+        END as reference_goods_link,
+        r.mdg_cat_code, r.mdg_cat_name, r.mdg_unit_code, r.mdg_unit, r.mdg_category_attributive_json, r.mdg_info, r.mdm_id, r.mdm_cat_code, r.mdm_cat_name,
+        r.mdm_unit_code, r.mdm_unit, r.mdm_category_attributive_json, r.mdm_info, r.submission_type, r.reference_goods_platform,
+        r.reference_goods_price, r.prod_info_goods_type, r.prod_info_goods_type_dict, r.prod_info_goods_type_code, r.prod_info_goods_type_name, r.prod_info_bar_code,
+        r.prod_info_name, r.prod_info_brand, r.prod_info_model, r.prod_Info_specifications, r.prod_Info_unit, r.prod_Info_packing_size, r.prod_Info_color, r.prod_Info_weight,
+        r.prod_Info_material, r.prod_Info_power, r.prod_Info_voltage, r.prod_Info_capacity, r.prod_info_other_requirements, r.prod_info_description, r.create_user_full_name,
+        r.create_user_dept_name, r.create_user_phone, r.enterprise_audit_remark, r.submit_state, r.reporter_submit_date, r.enterprise_submit_user, r.enterprise_submit_user_full_name,
+        r.enterprise_submit_date, r.base_price, r.whether_market_generality, r.whether_violate_tender_ban,
+        a.evaluation_state, a.evaluation_remark, a.evaluation_user_name, a.evaluation_in_batch_no, a.undertaker_full_name, a.undertaker_time, a.operation_remark,
+        a.approval_batch_code, a.evaluation_batch_code, a.evaluation_user_full_name, a.evaluation_time, a.evaluation_batch_name,
+        (SELECT GROUP_CONCAT(CONCAT(ar.auditor_full_name, ':', IF(TRIM(ar.audit_remark) = '', ar.audit_status_name, ar.audit_remark)) SEPARATOR ',') AS result FROM tb_process_audit_record ar where ar.del_flag = 0 and ar.business_id = r.id and ar.audit_user_role_name = '组长单位') as review_remark
+        from tb_operation_audit a left join tb_needs_request r on a.needs_request_id = r.id and r.del_flag = 0
+        where a.del_flag = 0
+        <if test="query.batchCodes != null and query.batchCodes.size() > 0">
+            and a.evaluation_batch_code in
+        <foreach collection="query.batchCodes"  item="item" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+        </if>
+        <if test="query.submitState != null and query.submitState != ''">
+            and r.submit_state = #{query.submitState}
+        </if>
+        <if test="query.evaluationState != null and query.evaluationState != ''">
+            and a.evaluation_state = #{query.evaluationState}
+        </if>
+        order by a.evaluation_batch_code asc
+    </select>
+
+    <select id="selectImportDate" resultType="com.cnpc.shop.standardcommodity.entity.NeedsRequest">
+        select r.id, r.purchase_record from tb_operation_audit a left join tb_needs_request r on a.needs_request_id = r.id and r.del_flag = 0
+        where a.del_flag = 0 and r.submit_state = '52' and a.evaluation_batch_code = #{batchCode}
+        and a.evaluation_state = '1'
+        order by a.evaluation_batch_code asc
+    </select>
+</mapper>

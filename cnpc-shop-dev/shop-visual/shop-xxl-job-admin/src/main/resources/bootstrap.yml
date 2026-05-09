@@ -1,0 +1,25 @@
+server:
+  port: 9080
+  servlet:
+    context-path: /xxl-job-admin
+
+spring:
+  application:
+    name: @artifactId@
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_HOST:}:${NACOS_PORT:}
+        namespace: 
+        username: nacos
+        password: 
+      config:
+        server-addr: ${spring.cloud.nacos.discovery.server-addr}
+        file-extension: yml
+        shared-configs:
+          - application-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
+        namespace: 
+        username: nacos
+        password: 
+  profiles:
+    active: @profiles.active@

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.purchaseorder.mapper.SeCommunicationEditLogMapper">
+
+    <resultMap id="seCommunicationEditLogMap" type="com.cnpc.shop.purchaseorder.entity.SeCommunicationEditLog">
+        <id property="id" column="id"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedTime" column="updated_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="revision" column="revision"/>
+        <result property="reconciliationStatus" column="reconciliation_status"/>
+        <result property="reconciliationUserName" column="reconciliation_user_name"/>
+        <result property="reconciliationTime" column="reconciliation_time"/>
+        <result property="reconciliationCommunicationType" column="reconciliation_communication_type"/>
+        <result property="reconciliationFilePath" column="reconciliation_file_path"/>
+        <result property="purchaseOrderNo" column="purchase_order_no"/>
+        <result property="lineItemNo" column="line_item_no"/>
+    </resultMap>
+    <delete id="physicalDelByBatchCode">
+        delete from tb_se_communication_edit_log where reconciliation_batch_code = #{batchCode}
+    </delete>
+    <select id="queryDisputedReviewsNumberByOrderIds"
+            resultType="com.cnpc.shop.purchaseorder.entity.SeCommunicationEditLog">
+        SELECT
+        t1.id, t1.reconciliation_order_id, t1.initial_quantity
+        FROM
+        tb_se_communication_edit_log t1
+        INNER JOIN (
+        SELECT
+        reconciliation_order_id,
+        MAX(created_time) as max_create_time
+        FROM
+        tb_se_communication_edit_log
+        WHERE
+        del_flag = 0
+        AND operation_type = '3'
+        AND reconciliation_status = '3'
+        AND reconciliation_order_id IN
+        <foreach collection="orderIdList" item="orderId" open="(" close=")" separator=",">
+            #{orderId}
+        </foreach>
+        GROUP BY
+        reconciliation_order_id
+        ) t2 ON t1.reconciliation_order_id = t2.reconciliation_order_id
+        AND t1.created_time = t2.max_create_time
+        WHERE
+        t1.del_flag = 0 AND t1.operation_type = '3'
+        AND t1.reconciliation_status = '3'
+        AND t1.reconciliation_order_id IN
+        <foreach collection="orderIdList" item="orderId" open="(" close=")" separator=",">
+            #{orderId}
+        </foreach>
+    </select>
+</mapper>

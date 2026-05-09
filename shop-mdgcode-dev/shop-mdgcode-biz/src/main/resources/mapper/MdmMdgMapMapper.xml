@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.mdgcode.mapper.mapping.MdmMdgMapMapper">
+
+  <resultMap id="mdmMdgMapMap" type="com.cnpc.shop.mdgcode.entity.mapping.MdmMdgMap">
+                  <id property="id" column="id"/>
+                        <result property="createdBy" column="created_by"/>
+                        <result property="createdTime" column="created_time"/>
+                        <result property="updatedBy" column="updated_by"/>
+                        <result property="updatedTime" column="updated_time"/>
+                        <result property="delFlag" column="del_flag"/>
+                        <result property="deptId" column="dept_id"/>
+                        <result property="tenantId" column="tenant_id"/>
+                        <result property="revision" column="revision"/>
+      <result property="mdmCode" column="mdm_code"/>
+      <result property="mdmName" column="mdm_name"/>
+      <result property="mdgCode" column="mdg_code"/>
+      <result property="mdgName" column="mdg_name"/>
+            </resultMap>
+    <select id="filterForMdgTree" resultType="com.cnpc.shop.mdgcode.vo.mapping.MdgCategoryTreeVO">
+        SELECT mmm.mdg_code AS catCode, mmm.mdg_name AS catName
+        FROM tb_mdm_mdg_map mmm
+        WHERE
+            mmm.del_flag = 0
+        AND mmm.mdm_code = #{query.mdmCode}
+    </select>
+    <select id="filterForMdmTree" resultType="com.cnpc.shop.mdgcode.vo.mapping.MdmCategoryTreeVO">
+        SELECT mmm.mdm_code AS catCode, mmm.mdm_name AS catName
+        FROM tb_mdm_mdg_map mmm
+        WHERE
+            mmm.del_flag = 0
+        AND mmm.mdg_code = #{query.mdgCode}
+    </select>
+    <select id="filterForMdgTreeMultiMdm" resultType="com.cnpc.shop.mdgcode.vo.mapping.MdgCategoryTreeVO">
+        SELECT mmm.mdg_code AS catCode, mmm.mdg_name AS catName
+        FROM tb_mdm_mdg_map mmm
+        WHERE
+            mmm.del_flag = 0
+        <foreach item="code" collection="query.mdmCatCodeList" open="(" separator="," close=")">
+            #{code}
+        </foreach>
+    </select>
+</mapper>

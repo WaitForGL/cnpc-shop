@@ -1,0 +1,276 @@
+package com.cnpc.shop.standardcommodity.vo;
+
+import cn.afterturn.easypoi.excel.annotation.Excel;
+import com.alibaba.excel.annotation.ExcelProperty;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+
+import javax.validation.constraints.NotBlank;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
+/**
+ * 工装部数据导出
+ *
+ * @author：wq
+ * @date：2025/2/22/周六 9:53
+ */
+@Data
+public class EngineeringAndEquipmentExportVO {
+
+    /**
+     * 商品属性：物资分类
+     */
+    @ApiModelProperty(value = "商品属性：物资分类")
+    @Excel(name = "物资分类")
+    private String prodInfoGoodsType;
+
+    /**
+     * mdg（A码）分类编码
+     */
+    @ApiModelProperty(value = "MDG分类编码")
+    @Excel(name = "MDG分类编码")
+    private String mdgCatCode;
+
+    /**
+     * mdg（A码）分类名称
+     */
+    @ApiModelProperty(value = "MDG分类名称")
+    @Excel(name = "MDG分类名称")
+    private String mdgCatName;
+
+    /**
+     * 商品属性：条形码
+     */
+    @ApiModelProperty(value="商品属性：条形码")
+    @Excel(name = "条形码")
+    private String prodInfoBarCode;
+
+    /**
+     * 商品属性：商品名称
+     */
+    @ApiModelProperty(value = "商品属性：商品名称")
+    @Excel(name = "商品名称")
+    private String prodInfoName;
+
+    /**
+     * 商品属性：品牌
+     */
+    @ApiModelProperty(value = "商品属性：品牌")
+    @Excel(name = "品牌")
+    private String prodInfoBrand;
+
+    /**
+     * 商品属性：型号
+     */
+    @ApiModelProperty(value = "商品属性：型号")
+    @Excel(name = "型号")
+    private String prodInfoModel;
+
+    /**
+     * 商品属性：产品规格
+     */
+    @ApiModelProperty(value = "商品属性：产品规格")
+    @Excel(name = "产品规格")
+    private String prodInfoSpecifications;
+
+    /**
+     * 商品属性：计量单位
+     */
+    @ApiModelProperty(value = "商品属性：计量单位")
+    @Excel(name = "计量单位")
+    private String prodInfoUnit;
+
+    /**
+     * 商品属性：包装规格
+     */
+    @ApiModelProperty(value = "商品属性：包装规格")
+    @Excel(name = "包装规格")
+    private String prodInfoPackingSize;
+
+    /**
+     * 商品属性：颜色
+     */
+    @ApiModelProperty(value = "商品属性：颜色")
+    @Excel(name = "颜色")
+    private String prodInfoColor;
+
+    /**
+     * 商品属性：重量
+     */
+    @ApiModelProperty(value = "商品属性：重量")
+    @Excel(name = "重量")
+    private String prodInfoWeight;
+
+    /**
+     * 商品属性：材质
+     */
+    @ApiModelProperty(value = "商品属性：材质")
+    @Excel(name = "材质")
+    private String prodInfoMaterial;
+
+    /**
+     * 商品属性：功率
+     */
+    @ApiModelProperty(value = "商品属性：功率")
+    @Excel(name = "功率")
+    private String prodInfoPower;
+
+    /**
+     * 商品属性：电压
+     */
+    @ApiModelProperty(value = "商品属性：电压")
+    @Excel(name = "电压")
+    private String prodInfoVoltage;
+
+    /**
+     * 商品属性：容量
+     */
+    @ApiModelProperty(value = "商品属性：容量")
+    @Excel(name = "容量")
+    private String prodInfoCapacity;
+
+    /**
+     * 商品属性：其他要求
+     */
+    @ApiModelProperty(value = "商品属性：其他要求")
+    @Excel(name = "其他要求")
+    private String prodInfoOtherRequirements;
+
+    /**
+     * 是否具备市场通用性【0否 1是】
+     */
+    @Excel(name = "是否具备市场通用性")
+    @ApiModelProperty(value="是否具备市场通用性【0否 1是】")
+    private String whetherMarketGenerality;
+
+    /**
+     * 是否存在以品牌指定等方式违反招标六项禁令【0否 1是】
+     */
+    @Excel(name = "是否存在以品牌指定等方式违反招标六项禁令")
+    @ApiModelProperty(value="是否存在以品牌指定等方式违反招标六项禁令【0否 1是】")
+    private String whetherViolateTenderBan;
+
+    /**
+     * 短描述(申码用)
+     */
+    @Excel(name = "短描述")
+    private String prodInfoDescription;
+
+    /**
+     * 基准价格
+     */
+    @Excel(name = "商品基准价")
+    private BigDecimal basePrice;
+
+    /**
+     * 价格
+     */
+    @Excel(name = "商品价格")
+    private String referenceGoodsPrice;
+
+    /**
+     * 参考商品链接
+     */
+    @Excel(name = "商品链接")
+    private String referenceGoodsLink;
+
+    /**
+     * 备注
+     */
+    @Excel(name = "备注")
+    private String operationRemark;
+
+
+    /**
+     * MDG信息
+     */
+    @ApiModelProperty(value = "MDG信息")
+    @Excel(name = "MDG信息")
+    private String mdgInfo;
+
+    /**
+     * 提报单号
+     */
+    @ApiModelProperty(value="提报单号")
+    @Excel(name = "提报单号")
+    private String purchaseRecord;
+
+    /**
+     * 创建人全名
+     */
+    @ApiModelProperty(value = "创建人全名")
+    @Excel(name = "提报人")
+    private String createUserFullName;
+
+    /**
+     * 创建人部门
+     */
+    @ApiModelProperty(value = "创建人部门")
+    @Excel(name = "提报单位")
+    private String createUserDeptName;
+
+    /**
+     * 提交日期
+     */
+    @ApiModelProperty(value = "提交日期")
+    @Excel(name = "提报时间", exportFormat = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime reporterSubmitDate;
+
+    /**
+     * 提报人联系方式
+     */
+    @ApiModelProperty(value = "提报人联系方式")
+    @Excel(name = "联系方式")
+    private String createUserPhone;
+
+    /**
+     * 报审批次号
+     */
+    @ApiModelProperty(value = "批次号")
+    @Excel(name = "批次号")
+    private String evaluationBatchCode;
+
+    /**
+     * 审核状态
+     */
+    @ApiModelProperty(value="审核状态")
+    @Excel(name = "审核状态", replace = {"待确认公示_44", "总部评审未通过_51", "公示中_52", "总部公示未通过_53", "总部公示已通过_54","工程和物装管理部会审未通过_57"})
+    private String submitState;
+
+
+    @ApiModelProperty(value="评审状态")
+    @Excel(name = "评审状态", replace = {"通过_1", "疑义_2"})
+    private String evaluationState;
+
+    @Excel(name = "评审意见")
+    private String reviewRemark;
+
+    @ApiModelProperty(value="工装部评审意见")
+    @Excel(name = "工装部评审意见")
+    private String evaluationRemark;
+
+    @ApiModelProperty(value="工装部评审人")
+    @Excel(name = "工装部评审人")
+    private String evaluationUserFullName;
+
+    public void setWhetherMarketGenerality(String whetherMarketGenerality) {
+        if ("0".equals(whetherMarketGenerality)) {
+            this.whetherMarketGenerality = "否";
+        } else if ("1".equals(whetherMarketGenerality)) {
+            this.whetherMarketGenerality = "是";
+        } else {
+            this.whetherMarketGenerality = whetherMarketGenerality;
+        }
+    }
+
+    public void setWhetherViolateTenderBan(String whetherViolateTenderBan) {
+        if ("0".equals(whetherViolateTenderBan)) {
+            this.whetherViolateTenderBan = "否";
+        } else if ("1".equals(whetherViolateTenderBan)) {
+            this.whetherViolateTenderBan = "是";
+        } else {
+            this.whetherViolateTenderBan = whetherViolateTenderBan;
+        }
+    }
+}

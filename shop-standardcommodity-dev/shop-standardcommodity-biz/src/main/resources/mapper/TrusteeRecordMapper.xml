@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.standardcommodity.mapper.TrusteeRecordMapper">
+
+    <resultMap id="trusteeRecordMap" type="com.cnpc.shop.standardcommodity.entity.TrusteeRecord">
+        <id property="id" column="id"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedTime" column="updated_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="revision" column="revision"/>
+        <result property="needsRequestId" column="needs_request_id"/>
+        <result property="purchaseRecord" column="purchase_record"/>
+        <result property="mandateUserName" column="mandate_user_name"/>
+        <result property="mandateFullName" column="mandate_full_name"/>
+        <result property="trusteeUserName" column="trustee_user_name"/>
+        <result property="trusteeFullName" column="trustee_full_name"/>
+        <result property="trusteeTime" column="trustee_time"/>
+        <result property="whetherFinal" column="whether_final"/>
+    </resultMap>
+
+    <select id="selectNeedsRequestIds" resultType="com.cnpc.shop.standardcommodity.entity.TrusteeRecord">
+        SELECT needs_request_id FROM (
+        SELECT
+        record.needs_request_id,
+        record.trustee_time,
+        ROW_NUMBER() OVER (
+        PARTITION BY record.needs_request_id
+        ORDER BY record.trustee_time DESC
+        ) AS rn
+        FROM
+        tb_trustee_record record
+        <where>
+            record.del_flag = 0
+            <if test="mandateUserName != null and mandateUserName != ''">
+                AND record.mandate_user_name = #{mandateUserName}
+            </if>
+        </where>
+        ) AS subquery
+        WHERE rn = 1
+        ORDER BY trustee_time DESC
+    </select>
+</mapper>

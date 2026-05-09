@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.purchaseorder.mapper.MetaLogisticsTrackingMapper">
+
+    <resultMap id="metaLogisticsTrackingMap" type="com.cnpc.shop.purchaseorder.entity.MetaLogisticsTracking">
+        <id property="id" column="id"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="revision" column="revision"/>
+        <result property="sourceEcpLogisticsTrackId" column="source_ecp_logistics_track_id"/>
+        <result property="sourceEcpLogisticsNo" column="source_ecp_logistics_no"/>
+        <result property="content" column="content"/>
+        <result property="operateTime" column="operate_time"/>
+        <result property="operator" column="operator"/>
+    </resultMap>
+    <delete id="physicalDelOnEcpIdAndSource">
+        DELETE FROM tb_meta_logistics_tracking WHERE source_ecp_logistics_track_id IN
+        <foreach collection="sourceEcpLogisticsTrackIds" open="(" close=")" separator="," item="id">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

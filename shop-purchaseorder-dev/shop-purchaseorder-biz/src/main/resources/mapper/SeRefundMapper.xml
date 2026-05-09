@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.purchaseorder.mapper.SeRefundMapper">
+
+    <resultMap id="seRefundMap" type="com.cnpc.shop.purchaseorder.entity.SeRefund">
+        <id property="id" column="id"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedTime" column="updated_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="revision" column="revision"/>
+        <result property="refundCode" column="refund_code"/>
+        <result property="refundName" column="refund_name"/>
+        <result property="supplierCode" column="supplier_code"/>
+        <result property="supplierName" column="supplier_name"/>
+        <result property="supplierContact" column="supplier_contact"/>
+        <result property="supplierContactPhone" column="supplier_contact_phone"/>
+        <result property="refundTotalAmount" column="refund_total_amount"/>
+        <result property="createdByFullName" column="created_by_full_name"/>
+        <result property="updatedByFullName" column="updated_by_full_name"/>
+    </resultMap>
+    <select id="getSeRefundPage" resultType="com.cnpc.shop.purchaseorder.entity.SeRefund">
+        select * from tb_se_refund refund
+        <where>
+            refund.del_flag = 0
+            <if test="query.refundCode !=null and query.refundCode != ''">
+                and refund.refund_code like concat('%',#{query.refundCode})
+            </if>
+            <if test="query.refundName !=null and query.refundName != ''">
+                and refund.refund_name like concat('%',#{query.refundName})
+            </if>
+            <if test="query.supplierCode !=null and query.supplierCode != ''">
+                and refund.supplier_code like concat('%',#{query.supplierCode})
+            </if>
+            <if test="query.supplierName !=null and query.supplierName != ''">
+                and refund.supplier_name like concat('%',#{query.supplierName})
+            </if>
+        </where>
+        order by refund.created_time
+    </select>
+
+    <select id="currentDateCount" resultType="java.lang.Integer">
+        SELECT COUNT(1) AS today_order_count
+        FROM tb_se_refund
+        WHERE created_time >= CURDATE()
+        AND created_time &lt; CURDATE() + INTERVAL 1 DAY
+    </select>
+</mapper>

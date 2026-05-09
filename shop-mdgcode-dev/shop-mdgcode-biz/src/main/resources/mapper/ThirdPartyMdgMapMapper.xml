@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.mdgcode.mapper.mapping.ThirdPartyMdgMapMapper">
+
+  <resultMap id="thirdPartyMdgMapMap" type="com.cnpc.shop.mdgcode.entity.mapping.ThirdPartyMdgMap">
+                  <id property="id" column="id"/>
+                        <result property="createdBy" column="created_by"/>
+                        <result property="createdTime" column="created_time"/>
+                        <result property="updatedBy" column="updated_by"/>
+                        <result property="updatedTime" column="updated_time"/>
+                        <result property="delFlag" column="del_flag"/>
+                        <result property="deptId" column="dept_id"/>
+                        <result property="tenantId" column="tenant_id"/>
+                        <result property="revision" column="revision"/>
+                        <result property="thirdPartyCatId" column="third_party_cat_id"/>
+                        <result property="thirdPartyCatName" column="third_party_cat_name"/>
+                        <result property="thirdPartyCategory" column="third_party_category"/>
+                        <result property="thirdPartyCategoryName" column="third_party_category_name"/>
+                        <result property="mdgCode" column="mdg_code"/>
+                        <result property="mdgName" column="mdg_name"/>
+                        <result property="source" column="source"/>
+            </resultMap>
+    <select id="filterForMdgTree" resultType="com.cnpc.shop.mdgcode.vo.mapping.MdgCategoryTreeVO">
+        SELECT DISTINCT
+        category.cat_code AS catCode,
+        category.cat_name AS catName
+        FROM
+        tb_mdg_category category
+        LEFT JOIN tb_third_party_mdg_map thirdmap ON category.cat_code = thirdmap.mdg_code
+        LEFT JOIN tb_mdm_mdg_map mdmmap ON category.cat_code = mdmmap.mdg_code
+        WHERE
+        category.cat_level = "4"
+          <if test="query.thirdPartyCategory != null and query.thirdPartyCategory != ''">
+              AND thirdmap.third_party_category = #{query.thirdPartyCategory}
+              AND thirdmap.source = #{query.source}
+              AND thirdmap.del_flag = 0
+          </if>
+          <if test="query.mdmCode != null and query.mdmCode != ''">
+              AND mdmmap.mdm_code = #{query.mdmCode}
+              AND mdmmap.del_flag = 0
+          </if>
+    </select>
+    <select id="filterForMdmTree" resultType="com.cnpc.shop.mdgcode.vo.mapping.MdmCategoryTreeVO">
+        SELECT DISTINCT
+            mmm.mdm_code AS catCode,
+            mmm.mdm_name AS catName
+        FROM
+            tb_mdm_mdg_map mmm
+                INNER JOIN tb_third_party_mdg_map tmm ON mmm.mdg_code = tmm.mdg_code
+        WHERE
+            tmm.del_flag = 0
+          AND mmm.del_flag = 0
+        <if test="query.thirdPartyCategory != null and query.thirdPartyCategory != ''">
+            AND tmm.third_party_category = #{query.thirdPartyCategory}
+            AND tmm.source = #{query.source}
+        </if>
+          <if test="query.mdgCode != null and query.mdgCode != ''" >
+              AND mmm.mdg_code = #{query.mdgCode}
+          </if>
+    </select>
+
+    <select id="getMdgMapMdm" resultType="com.cnpc.shop.mdgcode.vo.mapping.MdgMapMdmCatVO">
+        SELECT DISTINCT
+        mdg.id AS mdgCategoryId,
+        mdg.cat_code AS mdgCatCode,
+        mdg.cat_name AS mdgCatName,
+        mdg.unit_code AS mdgUnitCode,
+        mdg.unit AS mdgUnit,
+        mdm.cat_code AS mdmCatCode,
+        mdm.cat_name AS mdmCatName,
+        mdm.cat_code AS prodInfoGoodsTypeCode,
+        mdm.cat_name AS prodInfoGoodsTypeName,
+        mdm.material_classification AS prodInfoGoodsType
+        FROM
+        tb_third_party_mdg_map thirdmap
+        LEFT JOIN tb_mdg_category mdg ON mdg.cat_code = thirdmap.mdg_code and mdg.cat_level = "4" and mdg.del_flag = 0
+        LEFT JOIN tb_mdm_mdg_map mdmmap ON thirdmap.mdg_code = mdmmap.mdg_code and mdmmap.del_flag = 0
+        LEFT JOIN tb_mdm_category mdm on mdm.cat_code = mdmmap.mdm_code and mdm.del_flag = 0
+        <where>
+            thirdmap.del_flag = 0 and mdg.cat_code is not null
+            and mdg.ecommerce_flag = 1
+            <if test="query.thirdPartyCategory != null and query.thirdPartyCategory != ''">
+                AND thirdmap.third_party_category = #{query.thirdPartyCategory}
+                AND thirdmap.source = #{query.source}
+            </if>
+        </where>
+    </select>
+
+    <select id="getNoMdgMapThird" resultType="com.cnpc.shop.mdgcode.vo.mapping.ThirdPartyCategoryTreeVO">
+        SELECT third.*,
+        CONCAT( third.third_party_cat_id, third.third_party_cat_name ) AS cat_name_and_code
+        FROM tb_third_party_category third
+        LEFT JOIN tb_third_party_mdg_map thirdmap on third.third_party_category = thirdmap.third_party_category and thirdmap.del_flag = 0
+        and third.source = thirdmap.source
+        <where>
+            third.del_flag = 0 and thirdmap.mdg_code is null and third.is_leaf = 1
+            <if test="query.source != null and query.source != ''">
+                AND third.source = #{query.source}
+            </if>
+        </where>
+    </select>
+</mapper>

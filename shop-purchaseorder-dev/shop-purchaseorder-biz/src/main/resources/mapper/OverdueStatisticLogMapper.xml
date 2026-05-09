@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.purchaseorder.mapper.OverdueStatisticLogMapper">
+
+    <resultMap id="overdueStatisticLogMap" type="com.cnpc.shop.purchaseorder.entity.OverdueStatisticLog">
+        <id property="id" column="id"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedTime" column="updated_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="revision" column="revision"/>
+        <result property="collectionDate" column="collection_date"/>
+        <result property="supplierCode" column="supplier_code"/>
+        <result property="supplierName" column="supplier_name"/>
+        <result property="regionCompanyName" column="region_company_name"/>
+        <result property="count" column="count"/>
+        <result property="addCount" column="add_count"/>
+        <result property="reduceCount" column="reduce_count"/>
+        <result property="type" column="type"/>
+    </resultMap>
+</mapper>

@@ -1,0 +1,42 @@
+stages:
+- name: build
+  steps:
+  - runScriptConfig:
+      image: 10.134.22.221/maven/maven3.6.0:1.0.0
+      shellScript: mvn clean package -DskipTests=true
+    when:
+      branch:
+        include:
+        - dev
+  - runScriptConfig:
+      image: 10.134.22.221/maven/cnpcwms-sonar-maven:V1.0.0
+      shellScript: mvn clean install sonar:sonar -Dsonar.host.url=http://10.134.22.219:9000 -Dsonar.sorceEncoding=UTF-8 -Dsonar.login=wuzhenyong -Dsonar.password=wzy123456
+    when:
+      branch:
+        exclude:
+        - dev
+- name: image
+  steps:
+  - publishImageConfig:
+      dockerfilePath: ./Dockerfile
+      buildContext: .
+      tag: cnpc-shop-dev/shop-workorder:${CICD_EXECUTION_SEQUENCE}
+      pushRemote: true
+      registry: 10.134.22.221
+    env:
+      PLUGIN_DEBUG: "true"
+      PLUGIN_INSECURE: "true"
+  when:
+    branch:
+      include:
+      - dev
+- name: doploy
+  steps:
+  - applyYamlConfig:
+      path: ./deployment.yaml
+  when:
+    branch:
+      include:
+      - dev
+timeout: 60
+notification: {}

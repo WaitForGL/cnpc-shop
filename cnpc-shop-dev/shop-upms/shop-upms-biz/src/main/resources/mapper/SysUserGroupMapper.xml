@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.admin.mapper.SysUserGroupMapper">
+
+    <resultMap id="sysUserGroupMap" type="com.cnpc.shop.admin.api.entity.SysUserGroup">
+        <id property="id" column="id"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="revision" column="revision"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="updatedTime" column="updated_time"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="groupName" column="group_name"/>
+        <result property="publicScope" column="public_scope"/>
+        <result property="visibleDept" column="visible_dept"/>
+        <result property="visibleUser" column="visible_user"/>
+    </resultMap>
+</mapper>

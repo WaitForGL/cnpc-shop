@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.notify.mapper.MsgNotifyPublicRecordMapper">
+
+      <resultMap id="msgNotifyPublicRecordMap" type="com.cnpc.shop.notify.entity.MsgNotifyPublicRecord">
+            <id property="id" column="id"/>
+            <result property="msgLocation" column="msg_location"/>
+            <result property="index" column="index"/>
+            <result property="language" column="language"/>
+            <result property="sendId" column="send_id"/>
+            <result property="displayPlatform" column="display_platform"/>
+            <result property="msgType" column="msg_type"/>
+            <result property="textTitle" column="text_title"/>
+            <result property="textContent" column="text_content"/>
+            <result property="imgDesc" column="img_desc"/>
+            <result property="imgUrl" column="img_url"/>
+            <result property="hyperlink" column="hyperlink"/>
+            <result property="tryNum" column="try_num"/>
+            <result property="queueName" column="queue_name"/>
+            <result property="status" column="status"/>
+            <result property="createdTime" column="created_time"/>
+            <result property="updatedTime" column="updated_time"/>
+            <result property="succTime" column="succ_time"/>
+            <result property="validStatus" column="valid_status"/>
+      </resultMap>
+</mapper>

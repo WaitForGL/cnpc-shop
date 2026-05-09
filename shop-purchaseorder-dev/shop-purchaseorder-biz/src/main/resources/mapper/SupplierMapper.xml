@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.purchaseorder.mapper.SupplierMapper">
+
+    <resultMap id="supplierMap" type="com.cnpc.shop.purchaseorder.entity.Supplier">
+        <id property="id" column="id"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedTime" column="updated_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="revision" column="revision"/>
+        <result property="supplierCode" column="supplier_code"/>
+        <result property="supplierName" column="supplier_name"/>
+        <result property="isInternalSupplier" column="is_internal_supplier"/>
+        <result property="supplierLevel" column="supplier_level"/>
+        <result property="supplierType" column="supplier_type"/>
+    </resultMap>
+    <select id="queryCnpcSupplierSkuMap" resultType="com.cnpc.shop.purchaseorder.dto.CnpcSupplierSkuDTO">
+        select cnpc_code,supplier_code,supplier_sku from cnpc_shop_standard_commodity.tb_cnpc_supplier_sku where del_flag = 0
+    </select>
+</mapper>

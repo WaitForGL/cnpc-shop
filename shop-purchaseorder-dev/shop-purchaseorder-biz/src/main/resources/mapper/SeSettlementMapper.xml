@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.purchaseorder.mapper.SeSettlementMapper">
+
+    <resultMap id="seSettlementMap" type="com.cnpc.shop.purchaseorder.entity.SeSettlement">
+        <id property="id" column="id"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedTime" column="updated_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="revision" column="revision"/>
+        <result property="settlementCode" column="settlement_code"/>
+        <result property="settlementName" column="settlement_name"/>
+        <result property="supplierCode" column="supplier_code"/>
+        <result property="supplierName" column="supplier_name"/>
+        <result property="supplierContact" column="supplier_contact"/>
+        <result property="supplierContactPhone" column="supplier_contact_phone"/>
+        <result property="reconciliationBatchCode" column="reconciliation_batch_code"/>
+        <result property="reconciliationBatchName" column="reconciliation_batch_name"/>
+        <result property="amountReceivable" column="amount_receivable"/>
+        <result property="retrieveMoneyStatus" column="retrieve_money_status"/>
+        <result property="invoicingStatus" column="invoicing_status"/>
+        <result property="createdByFullName" column="created_by_full_name"/>
+        <result property="updatedByFullName" column="updated_by_full_name"/>
+    </resultMap>
+
+    <sql id="queryParam">
+        <if test="query.settlementIds !=null and query.settlementIds.size() > 0">
+            and settl.id in
+            <foreach collection="query.settlementIds" open="(" close=")" separator="," item="item">
+                #{item}
+            </foreach>
+        </if>
+        <if test="query.settlementCode !=null and query.settlementCode != ''">
+            and settl.settlement_code like concat('%',#{query.settlementCode})
+        </if>
+        <if test="query.settlementName !=null and query.settlementName != ''">
+            and settl.settlement_name like concat('%',#{query.settlementName})
+        </if>
+        <if test="query.supplierCode !=null and query.supplierCode != ''">
+            and settl.supplier_code like concat('%',#{query.supplierCode})
+        </if>
+        <if test="query.supplierName !=null and query.supplierName != ''">
+            and settl.supplier_name like concat('%',#{query.supplierName})
+        </if>
+        <if test="query.reconciliationBatchCode !=null and query.reconciliationBatchCode != ''">
+            and settl.reconciliation_batch_code like concat('%',#{query.reconciliationBatchCode})
+        </if>
+        <if test="query.reconciliationBatchName !=null and query.reconciliationBatchName != ''">
+            and settl.reconciliation_batch_name like concat('%',#{query.reconciliationBatchName})
+        </if>
+        <if test="query.retrieveMoneyStatus !=null and query.retrieveMoneyStatus != ''">
+            and settl.retrieve_money_status = #{query.retrieveMoneyStatus}
+        </if>
+        <if test="query.applyInvoiceStatus !=null and query.applyInvoiceStatus != ''">
+            and settl.apply_invoice_status = #{query.applyInvoiceStatus}
+        </if>
+        <if test="query.invoicingStatus !=null and query.invoicingStatus != ''">
+            and settl.invoicing_status = #{query.invoicingStatus}
+        </if>
+        <if test="query.eqInvoicingStatuses !=null and query.eqInvoicingStatuses.size() > 0">
+            and settl.invoicing_status in
+            <foreach collection="query.eqInvoicingStatuses" open="(" close=")" separator="," item="state">
+                #{state}
+            </foreach>
+        </if>
+        <if test="query.createdTimeStart !=null and query.createdTimeEnd != null">
+            and settl.created_time between #{query.createdTimeStart} and #{query.createdTimeEnd}
+        </if>
+        <if test="query.invoicingApplyTimeStart !=null and query.invoicingApplyTimeEnd != null">
+            and settl.last_invoicing_apply_time between #{query.invoicingApplyTimeStart} and #{query.invoicingApplyTimeEnd}
+        </if>
+        <if test="query.invoicingDateStart !=null and query.invoicingDateEnd != null">
+            and settl.id in (
+            select distinct a.settlement_id from tb_se_invoice_apply a inner join tb_se_invoice i on a.id =
+            i.invoice_apply_id and i.del_flag = 0
+            where a.del_flag = 0 and i.invoicing_date between #{query.invoicingDateStart} and #{query.invoicingDateEnd})
+        </if>
+        <if test="query.retrieveTimeStart !=null and query.retrieveTimeEnd != null">
+            and settl.retrieve_time between #{query.retrieveTimeStart} and #{query.retrieveTimeEnd}
+        </if>
+        <if test="query.tailDifferenceQuery !=null and query.tailDifferenceQuery">
+            and settl.tail_difference &gt; 0
+        </if>
+        <if test="query.tailDifferenceQuery !=null and !query.tailDifferenceQuery">
+            and settl.tail_difference &lt; 0
+        </if>
+    </sql>
+
+
+    <select id="getSeSettlementPage" resultType="com.cnpc.shop.purchaseorder.vo.settlement.SettlementVO">
+        select settl.*,
+        COALESCE ( settl.amount_receivable, 0 ) - COALESCE ( settl.retrieve_money_total, 0 ) - COALESCE (settl.tail_difference, 0 ) AS not_retrieve_money_total
+        from tb_se_settlement settl
+        <where>
+            settl.del_flag = 0
+            <include refid="queryParam"></include>
+        </where>
+        ${ew.customSqlSegment}
+    </select>
+
+    <select id="getSettleAndInvoice" resultType="com.cnpc.shop.purchaseorder.vo.settlement.SettlementAndInvoiceVO">
+        select
+        settl.*,ia.apply_invoice_amount,ia.remark ,ia.created_by_full_name as applyUserFullName , ia.invoicing_apply_time,
+        map.invoice_money_num,invoice.invoicing_date,invoice.invoice_number,invoice.created_by_full_name as invoiceUserFullName
+        from tb_se_settlement settl
+        Left JOIN
+        tb_se_invoice_apply ia on settl.id = ia.settlement_id and ia.del_flag=0
+        Left JOIN
+        tb_se_settlement_invoice_map map on settl.id = map.settlement_id and map.del_flag=0
+        Left JOIN
+        tb_se_invoice invoice on invoice.id = map.invoice_id and invoice.del_flag=0
+        <where>
+            settl.del_flag = 0
+            <include refid="queryParam"></include>
+        </where>
+        ${ew.customSqlSegment}
+    </select>
+
+    <select id="getInvoiceSettlementList" resultType="com.cnpc.shop.purchaseorder.vo.invoice.SettlementInvoiceMapVO">
+        select
+        map.created_time,
+        map.settlement_id,
+        map.invoice_id,
+        map.invoice_money_num,
+        map.created_by_full_name,
+        settl.settlement_code,
+        settl.settlement_name,
+        settl.supplier_code,
+        settl.supplier_name
+        from tb_se_settlement_invoice_map map inner join
+        tb_se_settlement settl on map.settlement_id = settl.id and settl.del_flag = 0
+        <where>
+            map.del_flag = 0 and map.invoice_id in
+            <foreach collection="invoiceIds" open="(" close=")" separator="," item="id">
+                #{id}
+            </foreach>
+        </where>
+        order by map.id desc
+    </select>
+
+    <select id="getRetrieveSettlementList" resultType="com.cnpc.shop.purchaseorder.vo.retrievemoney.SettlementRetrieveMapVO">
+        select
+        map.created_time,
+        map.settlement_id,
+        map.retrieve_money_id,
+        map.retrieve_money_num,
+        map.created_by_full_name,
+        settl.settlement_code,
+        settl.settlement_name,
+        settl.supplier_code,
+        settl.supplier_name
+        from tb_se_settlement_retrieve_map map inner join
+        tb_se_settlement settl on map.settlement_id = settl.id and settl.del_flag = 0
+        <where>
+            map.del_flag = 0 and map.retrieve_money_id in
+            <foreach collection="retrieveMoneyIds" open="(" close=")" separator="," item="id">
+                #{id}
+            </foreach>
+        </where>
+        order by map.id desc
+    </select>
+
+    <select id="selectMaxSettlementCodeNum" resultType="java.lang.Integer">
+        SELECT MAX(CAST(SUBSTRING(settlement_code, LOCATE(#{settlementCodePre}, settlement_code) + 10) AS UNSIGNED)) AS max_serial_number
+        FROM tb_se_settlement
+        where settlement_code LIKE concat( #{settlementCodePre}, '%' )  AND del_flag = 0
+    </select>
+
+    <select id="getSettleTotalOrderAmount" resultType="java.math.BigDecimal">
+        SELECT sum(line_item_total_price) as total_price
+        FROM  tb_se_reconciliation_order roder
+        where roder.settlement_id = #{settlementId}  AND roder.del_flag = 0
+    </select>
+</mapper>

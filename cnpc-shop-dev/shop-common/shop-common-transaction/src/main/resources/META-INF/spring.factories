@@ -1,0 +1,1 @@
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=com.cnpc.shop.common.transaction.TransactionConfiguration

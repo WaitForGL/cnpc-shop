@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.purchaseorder.mapper.SeReconciliationAuditLogMapper">
+
+    <resultMap id="seReconciliationAuditLogMap" type="com.cnpc.shop.purchaseorder.entity.SeReconciliationAuditLog">
+        <id property="id" column="id"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedTime" column="updated_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="revision" column="revision"/>
+        <result property="reconciliationOrderId" column="reconciliation_order_id"/>
+        <result property="auditStatus" column="audit_status"/>
+        <result property="auditUsername" column="audit_username"/>
+        <result property="auditFullname" column="audit_fullname"/>
+        <result property="auditTime" column="audit_time"/>
+        <result property="auditRemark" column="audit_remark"/>
+    </resultMap>
+    <select id="queryCancelAuditQuantity"
+            resultType="com.cnpc.shop.purchaseorder.entity.SeReconciliationAuditLog">
+        SELECT
+        t1.id,
+        t1.reconciliation_order_id,
+        t1.audit_number
+        FROM
+        tb_se_reconciliation_audit_log t1
+        INNER JOIN (
+        SELECT
+        reconciliation_order_id,
+        MAX( created_time ) AS max_create_time
+        FROM
+        tb_se_reconciliation_audit_log
+        WHERE
+        del_flag = 0
+        AND audit_status = #{auditStatus}
+        AND reconciliation_order_id IN
+        <foreach collection="orderIds" item="orderId" open="(" close=")" separator=",">
+            #{orderId}
+        </foreach>
+        GROUP BY
+        reconciliation_order_id
+        ) t2 ON t1.reconciliation_order_id = t2.reconciliation_order_id
+        AND t1.created_time = t2.max_create_time
+        WHERE
+        t1.del_flag = 0
+        AND t1.audit_status = #{auditStatus}
+        AND t1.reconciliation_order_id IN
+        <foreach collection="orderIds" item="orderId" open="(" close=")" separator=",">
+            #{orderId}
+        </foreach>
+    </select>
+</mapper>

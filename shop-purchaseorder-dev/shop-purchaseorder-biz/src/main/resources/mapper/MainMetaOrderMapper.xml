@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.purchaseorder.mapper.MainMetaOrderMapper">
+
+    <resultMap id="mainMetaOrderMap" type="com.cnpc.shop.purchaseorder.entity.MainMetaOrder">
+        <id property="id" column="id"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="revision" column="revision"/>
+        <result property="esPurchaseOrderId" column="es_purchase_order_id"/>
+        <result property="purchaseOrderNo" column="purchase_order_no"/>
+        <result property="dataSource" column="data_source"/>
+        <result property="ecpOrderId" column="ecp_order_id"/>
+        <result property="sourceEcpOrderId" column="source_ecp_order_id"/>
+        <result property="orderNumber" column="order_number"/>
+        <result property="orderStatus" column="order_status"/>
+        <result property="regionalCorporationId" column="regional_corporation_id"/>
+        <result property="regionalCorporationName" column="regional_corporation_name"/>
+        <result property="orderPlacer" column="order_placer"/>
+        <result property="orderTime" column="order_time"/>
+        <result property="consignee" column="consignee"/>
+        <result property="consigneeMobile" column="consignee_mobile"/>
+        <result property="consigneeTel" column="consignee_tel"/>
+        <result property="consigneeFullAddress" column="consignee_full_address"/>
+        <result property="billStatus" column="bill_status"/>
+        <result property="checkinStatus" column="checkin_status"/>
+        <result property="sourceEcpOrderNo" column="source_ecp_order_no"/>
+    </resultMap>
+    <delete id="physicalDelOnEcpIdAndSource">
+        DELETE FROM tb_main_meta_order WHERE source_ecp_order_id IN
+        <foreach collection="sourceEcpOrderIds" open="(" close=")" separator="," item="id">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

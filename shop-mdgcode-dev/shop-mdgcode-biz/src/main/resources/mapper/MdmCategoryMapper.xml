@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.mdgcode.mapper.MdmCategoryMapper">
+
+    <resultMap id="categoryMap" type="com.cnpc.shop.mdgcode.entity.Category">
+        <id property="id" column="id"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="updatedTime" column="updated_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="revision" column="revision"/>
+        <result property="catCode" column="cat_code"/>
+        <result property="parentCode" column="parent_code"/>
+        <result property="catName" column="cat_name"/>
+        <result property="catLevel" column="cat_level"/>
+        <result property="state" column="state"/>
+        <result property="categoryAttributeRules" column="category_attribute_rules"/>
+        <result property="unit" column="unit"/>
+    </resultMap>
+    <select id="getCategoryTree" resultType="com.cnpc.shop.mdgcode.vo.CategoryTreeVO">
+        select
+        *
+        from tb_mdm_category
+        <where>
+        del_flag = 0
+        AND
+        cat_level IN (1,2,3)
+        <if test="id != null">
+            and id = #{id}
+        </if>
+        <if test="catCode != null and catCode != ''">
+            and cat_code = #{catCode}
+        </if>
+        <if test="parentCode != null and parentCode != ''">
+            and parent_code = #{parentCode}
+        </if>
+        <if test="catName != null and catName != ''">
+            and cat_name like concat('%', #{catName} '%')
+        </if>
+        </where>
+    </select>
+    <select id="selectMdmCategoryTree" resultType="com.cnpc.shop.mdgcode.vo.mapping.MdmCategoryTreeVO">
+        SELECT
+            id,
+            cat_code,
+            parent_code,
+            cat_name,
+            cat_level,
+            CONCAT( cat_code, cat_name ) AS cat_name_and_code,
+            material_classification
+        FROM
+            `tb_mdm_category`
+        WHERE
+            del_flag = 0
+          AND state = '1'
+    </select>
+    <select id="selectChildren" resultType="com.cnpc.shop.mdgcode.vo.mapping.MdmCategoryTreeVO">
+        SELECT
+            id,
+            cat_code,
+            parent_code,
+            cat_name,
+            cat_level,
+            CONCAT( cat_code, cat_name ) AS cat_name_and_code
+        FROM
+            `tb_mdm_category`
+        WHERE
+            del_flag = 0
+          AND state = '1'
+          AND parent_code = #{parentCode}
+    </select>
+</mapper>

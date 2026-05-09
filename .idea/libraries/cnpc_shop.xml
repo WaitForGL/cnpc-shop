@@ -1,0 +1,16 @@
+<component name="libraryTable">
+  <library name="cnpc-shop">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/shop-notify-dev.zip!/" />
+      <root url="jar://$PROJECT_DIR$/shop-xiyu-dev.zip!/" />
+      <root url="jar://$PROJECT_DIR$/shop-purchaseorder-dev.zip!/" />
+      <root url="jar://$PROJECT_DIR$/shop-workorder-dev.zip!/" />
+      <root url="jar://$PROJECT_DIR$/shop-standardcommodity-dev.zip!/" />
+      <root url="jar://$PROJECT_DIR$/cnpc-shop-dev.zip!/" />
+      <root url="jar://$PROJECT_DIR$/shop-thirdparty-dev.zip!/" />
+      <root url="jar://$PROJECT_DIR$/shop-mdgcode-dev.zip!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.standardcommodity.mapper.AdjustNeedsRequestAlphaCodeRecordMapper">
+
+  <resultMap id="adjustNeedsRequestAlphaCodeRecordMap" type="com.cnpc.shop.standardcommodity.entity.AdjustNeedsRequestAlphaCodeRecord">
+                  <id property="id" column="id"/>
+                        <result property="revision" column="revision"/>
+                        <result property="createdBy" column="created_by"/>
+                        <result property="createdTime" column="created_time"/>
+                        <result property="updatedBy" column="updated_by"/>
+                        <result property="updatedTime" column="updated_time"/>
+                        <result property="deptId" column="dept_id"/>
+                        <result property="tenantId" column="tenant_id"/>
+                        <result property="delFlag" column="del_flag"/>
+                        <result property="needsRequestId" column="needs_request_id"/>
+                        <result property="purchaseRecord" column="purchase_record"/>
+                        <result property="prodInfoDescription" column="prod_info_description"/>
+                        <result property="alphaCode" column="alpha_code"/>
+                        <result property="status" column="status"/>
+                        <result property="startTime" column="start_time"/>
+                        <result property="endTime" column="end_time"/>
+                        <result property="remark" column="remark"/>
+                        <result property="createdFullName" column="created_full_name"/>
+            </resultMap>
+</mapper>

@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.standardcommodity.mapper.ProcessAuditRecordMapper">
+
+    <resultMap id="processAuditRecordMap" type="com.cnpc.shop.standardcommodity.entity.ProcessAuditRecord">
+        <id property="id" column="id"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedTime" column="updated_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="revision" column="revision"/>
+        <result property="businessId" column="business_id"/>
+        <result property="businessTable" column="business_table"/>
+        <result property="processName" column="process_name"/>
+        <result property="auditor" column="auditor"/>
+        <result property="auditTime" column="audit_time"/>
+        <result property="auditStatus" column="audit_status"/>
+        <result property="auditRemark" column="audit_remark"/>
+    </resultMap>
+    <select id="selectAuditInfo" resultType="com.cnpc.shop.standardcommodity.entity.ProcessAuditRecord">
+        SELECT record.* FROM tb_process_audit_record record
+        JOIN (
+        SELECT SELECT max( id ) AS id, business_id FROM tb_process_audit_record
+        GROUP BY business_id ) AS b ON record.id = b.id
+        <where>
+            record.del_flag = 0
+            <if test="query.businessId != null and query.businessId != ''">
+                AND record.business_id = #{query.businessId}
+            </if>
+            <if test="query.businessTable != null and query.businessTable != ''">
+                AND record.business_table = #{query.businessTable}
+            </if>
+            <if test="query.auditStatus != null and query.auditStatus != ''">
+                AND record.audit_status = #{query.auditStatus}
+            </if>
+            <if test="query.businessIds != null">
+                and record.business_id in
+                <foreach collection="query.businessIds" index="index" item="item" separator="," open="(" close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="query.businessTables != null">
+                and record.business_table in
+                <foreach collection="query.businessTables" index="index" item="item" separator=","
+                         open="(" close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="query.auditStatuses != null">
+                and record.audit_status in
+                <foreach collection="query.auditStatuses" index="index" item="item" separator=","
+                         open="(" close=")">
+                    #{item}
+                </foreach>
+            </if>
+        </where>
+    </select>
+
+    <select id="selectAuditBusinessIds" resultType="com.cnpc.shop.standardcommodity.entity.ProcessAuditRecord">
+        SELECT business_id FROM (
+        SELECT
+        record.business_id,
+        record.created_time,
+        record.audit_status,
+        ROW_NUMBER() OVER (
+        PARTITION BY record.business_id
+        ORDER BY record.created_time DESC
+        ) AS rn
+        FROM tb_process_audit_record record
+        <where>
+            record.del_flag = 0
+            <if test="query.auditor != null and query.auditor != ''">
+                AND record.auditor = #{query.auditor}
+            </if>
+            <if test="query.businessId != null and query.businessId != ''">
+                AND record.business_id = #{query.businessId}
+            </if>
+            <if test="query.businessTable != null and query.businessTable != ''">
+                AND record.business_table = #{query.businessTable}
+            </if>
+            <if test="query.auditStatus != null and query.auditStatus != ''">
+                AND record.audit_status = #{query.auditStatus}
+            </if>
+            <if test="query.processName != null and query.processName != ''">
+                AND record.process_name = #{query.processName}
+            </if>
+            <if test="query.auditStatuses != null">
+                and record.audit_status in
+                <foreach collection="query.auditStatuses" index="index" item="item" separator=","
+                         open="(" close=")">
+                    #{item}
+                </foreach>
+            </if>
+        </where>
+        ) AS subquery
+        WHERE rn = 1
+        ORDER BY created_time DESC
+    </select>
+    <select id="getWorkloadStatistics"
+            resultType="com.cnpc.shop.standardcommodity.vo.operationstatistics.WorkloadStatisticsListVO">
+        SELECT record.auditor,
+        ifnull(SUM(IF(audit_status = #{query.onlineRetailersPassStatus}, 1, 0)),0) AS onlineRetailersPassNum,
+        ifnull(SUM(IF(audit_status = #{query.onlineRetailersReturnStatus}, 1, 0)),0) AS onlineRetailersReturnNum,
+        ifnull(SUM(IF(audit_status = #{query.onlineRetailersReviewPassStatus}, 1, 0)),0) AS onlineRetailersReviewPassNum,
+        ifnull(SUM(IF(audit_status = #{query.onlineRetailersReviewReturnStatus}, 1, 0)),0) AS onlineRetailersReviewReturnNum
+        FROM tb_process_audit_record record
+        <where>
+            record.del_flag = 0
+            <if test="query.auditor != null and query.auditor != ''">
+                AND record.auditor = #{query.auditor}
+            </if>
+            <if test="query.startTime != null and query.endTime != null">
+                AND record.audit_time between #{query.startTime} and #{query.endTime}
+            </if>
+            <if test="query.auditors != null and query.auditors.size() > 0">
+                and record.auditor in
+                <foreach collection="query.auditors" index="index" item="item" separator=","
+                         open="(" close=")">
+                    #{item}
+                </foreach>
+            </if>
+        </where>
+        group by record.auditor
+    </select>
+
+    <select id="cumulativeNum" resultType="integer">
+        SELECT count(DISTINCT(record.business_id)) from tb_process_audit_record record
+        <where>
+            record.del_flag = 0
+            <if test="query.startTime != null and query.endTime != null">
+                AND record.audit_time between #{query.startTime} and #{query.endTime}
+            </if>
+            <if test="query.auditStatus != null and query.auditStatus != ''">
+                AND record.audit_status = #{query.auditStatus}
+            </if>
+        </where>
+    </select>
+    <select id="getAuditRecordPage"
+            resultType="com.cnpc.shop.standardcommodity.vo.processaudit.ProcessAuditRecordPageVO">
+        select record.*,request.purchase_record,request.create_user_dept_name from tb_process_audit_record record left
+        join tb_needs_request request on record.business_id = request.id and request.del_flag = 0
+        <where>
+            record.del_flag = 0
+            <if test="query.purchaseRecord != null and query.purchaseRecord !=''">
+                and request.purchase_record = #{query.purchaseRecord}
+            </if>
+            <if test="query.auditor != null and query.auditor !=''">
+                and record.auditor = #{query.auditor}
+            </if>
+            <if test="query.auditorUserId != null and query.auditorUserId !=''">
+                and record.auditor_user_id = #{query.auditorUserId}
+            </if>
+            <if test="query.auditorFullName != null and query.auditorFullName !=''">
+                and record.auditor_full_name = #{query.auditorFullName}
+            </if>
+            <if test="query.auditTimeStart != null and query.auditTimeEnd != null">
+                and record.audit_time between #{query.auditTimeStart} and #{query.auditTimeEnd}
+            </if>
+            <if test="query.eqAuditStatuses != null and query.eqAuditStatuses.size() > 0">
+                and record.audit_status in
+                <foreach collection="query.eqAuditStatuses" item="item" open="(" close=")" separator=",">
+                    #{item}
+                </foreach>
+            </if>
+        </where>
+        order by record.audit_time desc,record.business_id desc
+    </select>
+    <select id="getAllWorkloadList"
+            resultType="com.cnpc.shop.standardcommodity.vo.workload.AllProcessWorkloadListVO">
+        SELECT count(0) as totalNum,
+        sum(case when record.audit_status in
+        <foreach collection="query.passStatuses" item="item" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        then 1 else 0 end
+        ) as passNum,
+        sum(case when record.audit_status in
+        <foreach collection="query.returnStatuses" item="item" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        then 1 else 0 end
+        ) as returnNum
+        from tb_category_review_team team
+        INNER JOIN tb_category_review_team_mdg_cat teamc on team.id = teamc.review_team_id and teamc.del_flag = 0
+        INNER JOIN tb_needs_request req on teamc.cat_code = req.mdg_cat_code_top and req.del_flag = 0
+        inner JOIN tb_process_audit_record record on req.id = record.business_id and record.del_flag = 0
+        <where>
+            team.del_flag = 0
+            <if test="query.auditTimeStart !=null and query.auditTimeEnd !=null">
+                and record.audit_time between #{query.auditTimeStart} and #{query.auditTimeEnd}
+            </if>
+            <if test="query.deptIdList !=null and query.deptIdList.size() > 0 ">
+                and req.dept_id in
+                <foreach collection="query.deptIdList" separator="," open="(" close=")" item="item">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="query.mdgTopCatCodes !=null and query.mdgTopCatCodes.size() >0 ">
+                and req.mdg_cat_code_top in
+                <foreach collection="query.mdgTopCatCodes" item="item" open="(" close=")" separator=",">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="query.eqStatuses !=null and query.eqStatuses.size() >0">
+                and record.audit_status in
+                <foreach collection="query.eqStatuses" separator="," open="(" close=")" item="item">
+                    #{item}
+                </foreach>
+            </if>
+        </where>
+    </select>
+
+
+</mapper>

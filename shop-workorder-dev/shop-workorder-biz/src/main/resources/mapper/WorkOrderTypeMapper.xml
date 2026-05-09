@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.workorder.mapper.WorkOrderTypeMapper">
+
+    <resultMap id="workOrderTypeMap" type="com.cnpc.shop.workorder.entity.WorkOrderType">
+        <id property="id" column="id"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="updatedTime" column="updated_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="revision" column="revision"/>
+        <result property="typeName" column="type_name"/>
+        <result property="logoImageUrl" column="logo_image_url"/>
+        <result property="logoImageName" column="logo_image_name"/>
+        <result property="level" column="level"/>
+        <result property="parentId" column="parent_id"/>
+        <result property="status" column="status"/>
+        <result property="isTransferableComplaint" column="is_transferable_complaint"/>
+    </resultMap>
+    <select id="getTwoLevelWorkOrderTypeNameById" resultType="java.lang.String">
+        SELECT
+            IFNULL(CONCAT(parent.type_name, '/', a.type_name), a.type_name) AS combined_name
+        FROM
+            tb_work_order_type a
+        LEFT JOIN
+            tb_work_order_type parent ON a.parent_id = parent.id
+        WHERE
+            a.id = #{workOrderTypeId}
+    </select>
+</mapper>

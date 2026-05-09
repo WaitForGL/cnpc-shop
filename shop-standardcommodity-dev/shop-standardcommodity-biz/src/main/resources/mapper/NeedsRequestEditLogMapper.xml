@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.standardcommodity.mapper.NeedsRequestEditLogMapper">
+
+  <resultMap id="needsRequestEditLogMap" type="com.cnpc.shop.standardcommodity.entity.NeedsRequestEditLog">
+                  <id property="id" column="id"/>
+                        <result property="createdBy" column="created_by"/>
+                        <result property="updatedBy" column="updated_by"/>
+                        <result property="createdTime" column="created_time"/>
+                        <result property="updatedTime" column="updated_time"/>
+                        <result property="delFlag" column="del_flag"/>
+                        <result property="deptId" column="dept_id"/>
+                        <result property="tenantId" column="tenant_id"/>
+                        <result property="revision" column="revision"/>
+                        <result property="needsRequestId" column="needs_request_id"/>
+                        <result property="mdgCategoryId" column="mdg_category_id"/>
+                        <result property="mdgCatCode" column="mdg_cat_code"/>
+                        <result property="mdgCatName" column="mdg_cat_name"/>
+                        <result property="mdgUnitCode" column="mdg_unit_code"/>
+                        <result property="mdgUnit" column="mdg_unit"/>
+                        <result property="mdgCategoryAttributiveJson" column="mdg_category_attributive_json"/>
+                        <result property="mdmId" column="mdm_id"/>
+                        <result property="mdmCatCode" column="mdm_cat_code"/>
+                        <result property="mdmCatName" column="mdm_cat_name"/>
+                        <result property="mdmUnitCode" column="mdm_unit_code"/>
+                        <result property="mdmUnit" column="mdm_unit"/>
+                        <result property="mdmCategoryAttributiveJson" column="mdm_category_attributive_json"/>
+                        <result property="submissionType" column="submission_type"/>
+                        <result property="referenceGoodsLink" column="reference_goods_link"/>
+                        <result property="referenceGoodsPlatform" column="reference_goods_platform"/>
+                        <result property="referenceGoodsPrice" column="reference_goods_price"/>
+                        <result property="prodInfoGoodsType" column="prod_info_goods_type"/>
+                        <result property="prodInfoGoodsTypeCode" column="prod_info_goods_type_code"/>
+                        <result property="prodInfoGoodsTypeName" column="prod_info_goods_type_name"/>
+                        <result property="prodInfoBarCode" column="prod_info_bar_code"/>
+                        <result property="prodInfoName" column="prod_info_name"/>
+                        <result property="prodInfoBrand" column="prod_info_brand"/>
+                        <result property="prodInfoModel" column="prod_info_model"/>
+                        <result property="prodInfoSpecifications" column="prod_Info_specifications"/>
+                        <result property="prodInfoUnit" column="prod_Info_unit"/>
+                        <result property="prodInfoPackingSize" column="prod_Info_packing_size"/>
+                        <result property="prodInfoColor" column="prod_Info_color"/>
+                        <result property="prodInfoWeight" column="prod_Info_weight"/>
+                        <result property="prodInfoMaterial" column="prod_Info_material"/>
+                        <result property="prodInfoPower" column="prod_Info_power"/>
+                        <result property="prodInfoVoltage" column="prod_Info_voltage"/>
+                        <result property="prodInfoCapacity" column="prod_Info_capacity"/>
+                        <result property="prodInfoOtherRequirements" column="prod_info_other_requirements"/>
+                        <result property="prodInfoDescription" column="prod_info_description"/>
+                        <result property="editType" column="edit_type"/>
+                        <result property="editUserFullName" column="edit_user_full_name"/>
+                        <result property="editDate" column="edit_date"/>
+            </resultMap>
+</mapper>

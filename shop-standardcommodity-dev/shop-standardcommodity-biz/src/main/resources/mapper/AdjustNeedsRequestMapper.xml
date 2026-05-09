@@ -1,0 +1,380 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.standardcommodity.mapper.AdjustNeedsRequestMapper">
+
+  <resultMap id="adjustNeedsRequestMap" type="com.cnpc.shop.standardcommodity.entity.AdjustNeedsRequest">
+                  <id property="id" column="id"/>
+                        <result property="createdBy" column="created_by"/>
+                        <result property="updatedBy" column="updated_by"/>
+                        <result property="createdTime" column="created_time"/>
+                        <result property="updatedTime" column="updated_time"/>
+                        <result property="delFlag" column="del_flag"/>
+                        <result property="deptId" column="dept_id"/>
+                        <result property="tenantId" column="tenant_id"/>
+                        <result property="revision" column="revision"/>
+                        <result property="thirdPartyProductId" column="third_party_product_id"/>
+                        <result property="thirdPartyProductSource" column="third_party_product_source"/>
+                        <result property="thirdPartyProductBrand" column="third_party_product_brand"/>
+                        <result property="needsRequestThirdProductId" column="needs_request_third_product_id"/>
+                        <result property="purchaseRecord" column="purchase_record"/>
+                        <result property="alphaCode" column="alpha_code"/>
+                        <result property="alphaCodeHave" column="alpha_code_have"/>
+                        <result property="mdgCategoryId" column="mdg_category_id"/>
+                        <result property="mdgCatCode" column="mdg_cat_code"/>
+                        <result property="mdgCatName" column="mdg_cat_name"/>
+                        <result property="mdgUnitCode" column="mdg_unit_code"/>
+                        <result property="mdgUnit" column="mdg_unit"/>
+                        <result property="mdgCategoryAttributiveJson" column="mdg_category_attributive_json"/>
+                        <result property="mdgInfo" column="mdg_info"/>
+                        <result property="mdgShortDescription" column="mdg_short_description"/>
+                        <result property="mdmId" column="mdm_id"/>
+                        <result property="mdmCatCode" column="mdm_cat_code"/>
+                        <result property="mdmCatName" column="mdm_cat_name"/>
+                        <result property="mdmUnitCode" column="mdm_unit_code"/>
+                        <result property="mdmUnit" column="mdm_unit"/>
+                        <result property="mdmCategoryAttributiveJson" column="mdm_category_attributive_json"/>
+                        <result property="mdmInfo" column="mdm_info"/>
+                        <result property="submissionType" column="submission_type"/>
+                        <result property="referenceGoodsLink" column="reference_goods_link"/>
+                        <result property="referenceGoodsPlatform" column="reference_goods_platform"/>
+                        <result property="referenceGoodsPrice" column="reference_goods_price"/>
+                        <result property="prodInfoGoodsType" column="prod_info_goods_type"/>
+                        <result property="prodInfoGoodsTypeDict" column="prod_info_goods_type_dict"/>
+                        <result property="prodInfoGoodsTypeCode" column="prod_info_goods_type_code"/>
+                        <result property="prodInfoGoodsTypeName" column="prod_info_goods_type_name"/>
+                        <result property="prodInfoBarCode" column="prod_info_bar_code"/>
+                        <result property="prodInfoName" column="prod_info_name"/>
+                        <result property="prodInfoBrand" column="prod_info_brand"/>
+                        <result property="prodInfoModel" column="prod_info_model"/>
+                        <result property="prodInfoSpecifications" column="prod_Info_specifications"/>
+                        <result property="prodInfoUnit" column="prod_Info_unit"/>
+                        <result property="prodInfoPackingSize" column="prod_Info_packing_size"/>
+                        <result property="prodInfoColor" column="prod_Info_color"/>
+                        <result property="prodInfoWeight" column="prod_Info_weight"/>
+                        <result property="prodInfoMaterial" column="prod_Info_material"/>
+                        <result property="prodInfoPower" column="prod_Info_power"/>
+                        <result property="prodInfoVoltage" column="prod_Info_voltage"/>
+                        <result property="prodInfoCapacity" column="prod_Info_capacity"/>
+                        <result property="prodInfoOtherRequirements" column="prod_info_other_requirements"/>
+                        <result property="prodInfoDescription" column="prod_info_description"/>
+                        <result property="createUserFullName" column="create_user_full_name"/>
+                        <result property="createUserDeptName" column="create_user_dept_name"/>
+                        <result property="createUserPhone" column="create_user_phone"/>
+                        <result property="enterpriseAuditRemark" column="enterprise_audit_remark"/>
+                        <result property="submitState" column="submit_state"/>
+                        <result property="reporterSubmitDate" column="reporter_submit_date"/>
+                        <result property="enterpriseSubmitUser" column="enterprise_submit_user"/>
+                        <result property="enterpriseSubmitUserFullName" column="enterprise_submit_user_full_name"/>
+                        <result property="enterpriseSubmitDate" column="enterprise_submit_date"/>
+                        <result property="modelBasePrice" column="model_base_price"/>
+                        <result property="basePrice" column="base_price"/>
+                        <result property="adjustBatchCode" column="adjust_batch_code"/>
+                        <result property="operationShelfState" column="operation_shelf_state"/>
+                        <result property="alphaAdjustFlag" column="alpha_adjust_flag"/>
+                        <result property="mdmAdjustFlag" column="mdm_adjust_flag"/>
+            </resultMap>
+    <update id="updateUncheckBusinessFields" parameterType="com.cnpc.shop.standardcommodity.entity.AdjustNeedsRequest">
+          UPDATE tb_adjust_needs_request
+          <set>
+                updated_by = #{updatedBy},
+                updated_time = now(),
+                <if test="alphaAdjustFlag != null and alphaAdjustFlag !=''">
+                      alpha_adjust_flag = #{alphaAdjustFlag},
+                </if>
+                <if test="mdmAdjustFlag != null and mdmAdjustFlag !=''">
+                      mdm_adjust_flag = #{mdmAdjustFlag},
+                </if>
+                <if test="thirdPartyProductId != null and thirdPartyProductId !=''">
+                      third_party_product_id = #{thirdPartyProductId},
+                </if>
+                <if test="thirdPartyProductSource != null and thirdPartyProductSource !=''">
+                      third_party_product_source = #{thirdPartyProductSource},
+                </if>
+                <if test="thirdPartyProductBrand != null and thirdPartyProductBrand !=''">
+                      third_party_product_brand = #{thirdPartyProductBrand},
+                </if>
+                <if test="needsRequestThirdProductId != null and needsRequestThirdProductId !=''">
+                      needs_request_third_product_id = #{needsRequestThirdProductId},
+                </if>
+                <if test="revision != null and revision !=''">
+                      revision = #{revision} +1,
+                </if>
+                alpha_code = #{alphaCode},
+                alpha_code_have = #{alphaCodeHave},
+                mdg_category_id = #{mdgCategoryId},
+                mdg_cat_code = #{mdgCatCode},
+                mdg_cat_name = #{mdgCatName},
+                mdg_unit_code = #{mdgUnitCode},
+                mdg_unit = #{mdgUnit},
+                mdg_category_attributive_json = #{mdgCategoryAttributiveJson},
+                <if test="mdgShortDescription != null and mdgShortDescription !=''">
+                      mdg_short_description = #{mdgShortDescription},
+                </if>
+                mdm_id = #{mdmId},
+                mdm_cat_code = #{mdmCatCode},
+                mdm_cat_name = #{mdmCatName},
+                mdm_unit_code = #{mdmUnitCode},
+                mdm_info = #{mdmInfo},
+                mdg_info = #{mdgInfo},
+                <if test="submissionType != null and submissionType !=''">
+                      submission_type = #{submissionType},
+                </if>
+                reference_goods_link = #{referenceGoodsLink},
+                <if test="referenceGoodsPlatform != null and referenceGoodsPlatform !=''">
+                      reference_goods_platform = #{referenceGoodsPlatform},
+                </if>
+                <if test="referenceGoodsPrice != null and referenceGoodsPrice !=''">
+                      reference_goods_price = #{referenceGoodsPrice},
+                </if>
+                <if test="basePrice != null and basePrice !=''">
+                      base_price = #{basePrice},
+                </if>
+                <if test="modelBasePrice != null and modelBasePrice !=''">
+                      model_base_price = #{modelBasePrice},
+                </if>
+                prod_info_goods_type = #{prodInfoGoodsType},
+                prod_info_goods_type_dict = #{prodInfoGoodsTypeDict},
+                prod_info_goods_type_code = #{prodInfoGoodsTypeCode},
+                prod_info_goods_type_name = #{prodInfoGoodsTypeName},
+                prod_info_bar_code = #{prodInfoBarCode},
+                prod_info_name = #{prodInfoName},
+                prod_info_brand = #{prodInfoBrand},
+                prod_info_model = #{prodInfoModel},
+                prod_info_specifications = #{prodInfoSpecifications},
+                prod_info_unit = #{prodInfoUnit},
+                prod_info_packing_size = #{prodInfoPackingSize},
+                prod_info_color = #{prodInfoColor},
+                prod_info_weight = #{prodInfoWeight},
+                prod_info_material = #{prodInfoMaterial},
+                prod_info_power = #{prodInfoPower},
+                prod_info_voltage = #{prodInfoVoltage},
+                prod_info_capacity = #{prodInfoCapacity},
+                prod_info_other_requirements = #{prodInfoOtherRequirements},
+<!--                <if test="procurementListFirstIn != null and procurementListFirstIn !=''">-->
+<!--                      procurement_list_first_in = #{procurementListFirstIn},-->
+<!--                </if>-->
+                <if test="prodInfoDescription != null and prodInfoDescription !=''">
+                      prod_info_description = #{prodInfoDescription},
+                </if>
+          </set>
+          WHERE id = #{id}  AND del_flag = 0
+          <if test="revision != null and revision !=''">
+                AND revision = #{revision}
+          </if>
+    </update>
+
+      <select id="selectAdjustProcessState" resultType="com.cnpc.shop.standardcommodity.entity.AdjustNeedsRequest">
+            SELECT
+            req.*
+            FROM
+            `tb_adjust_needs_request` req
+            INNER JOIN tb_adjust_batch batch ON batch.batch_code = req.adjust_batch_code AND batch.del_flag = 0
+            <where>
+                  req.del_flag = 0
+                  <if test="query.neAdjustBatchState != null and query.neAdjustBatchState !=''">
+                        and batch.state != #{query.neAdjustBatchState}
+                  </if>
+                  <if test="query.mdmEsIds != null and query.mdmEsIds.size() > 0">
+                        and req.mdm_es_id IN
+                        <foreach collection="query.mdmEsIds" item="item" index="index" open="(" close=")" separator=",">
+                              #{item}
+                        </foreach>
+                  </if>
+                  <if test="query.eqStatuses != null and query.eqStatuses.size() > 0">
+                        and req.submit_state in
+                        <foreach collection="query.eqStatuses" item="item" index="index" open="(" close=")"
+                                 separator=",">
+                              #{item}
+                        </foreach>
+                  </if>
+                  <if test="query.neStatuses != null and query.neStatuses.size() > 0">
+                        and req.submit_state not in
+                        <foreach collection="query.neStatuses" item="item" index="index" open="(" close=")"
+                                 separator=",">
+                              #{item}
+                        </foreach>
+                  </if>
+            </where>
+
+
+      </select>
+      <update id="updateRequestState">
+          update tb_adjust_needs_request set updated_time = now(), revision = revision + 1, submit_state = #{state}, updated_by = #{updateBy}
+          where del_flag = 0 and submit_state = #{stateNow} and id in
+          <foreach collection="ids" item="item" index="index" open="(" close=")" separator=",">
+                #{item}
+          </foreach>
+    </update>
+
+      <select id="getNeedsRequestEncodingPage"
+              resultType="com.cnpc.shop.standardcommodity.vo.adjust.AdjustNeedsRequestListVO">
+            SELECT
+                  b.publish_batch_code,
+                  req.*,
+                  record.audit_time AS undertaker_time,
+                  record.audit_remark AS operation_audit_remark,
+                  record.auditor_full_name AS undertaker_full_name,
+                  a.evaluation_batch_name,
+                  a.evaluation_batch_code,
+                  a.evaluation_in_batch_no,
+                  a.evaluation_state,
+                  a.evaluation_remark,
+                  a.evaluation_user_id,
+                  a.evaluation_user_name,
+                  a.evaluation_user_full_name,
+                  a.operation_remark
+            FROM
+                  tb_needs_request req
+                        INNER JOIN tb_operation_audit a ON req.id = a.needs_request_id
+                        INNER JOIN tb_operation_batch b ON a.evaluation_batch_code = b.batch_code
+                        AND b.type = 20
+                        AND b.del_flag = 0
+                        LEFT JOIN tb_process_audit_record record ON record.id = ( SELECT record_in.id FROM tb_process_audit_record record_in WHERE record_in.business_id = req.id ORDER BY record_in.audit_time DESC LIMIT 1 )
+            WHERE
+                  req.del_flag = 0
+              AND req.submit_state = 54
+              AND req.encoding_flag = 0
+            AND b.publish_batch_code IS NOT NULL AND b.publish_batch_code != ''
+            <if test="query.temporarilyNotShelf != null and query.temporarilyNotShelf != ''">
+                  and req.temporarily_not_shelf = #{query.temporarilyNotShelf}
+            </if>
+            <if test="query.publishBatchCode != null and query.publishBatchCode != ''">
+                  and b.publish_batch_code = #{query.publishBatchCode}
+            </if>
+            <if test="query.purchaseRecord != null and query.purchaseRecord != ''">
+                  and req.purchase_record = #{query.purchaseRecord}
+            </if>
+            <if test="query.deptId != null and query.deptId != ''">
+                  and req.dept_id = #{query.deptId}
+            </if>
+            <if test="query.reporterSubmitDateStart != null and query.reporterSubmitDateEnd != null">
+                  and req.reporter_submit_date between #{query.reporterSubmitDateStart} and #{query.reporterSubmitDateEnd}
+            </if>
+            <if test="query.undertakerTimeStart != null and query.undertakerTimeEnd != null">
+                  and a.undertaker_time between #{query.undertakerTimeStart} and #{query.undertakerTimeEnd}
+            </if>
+            <if test="query.auditState != null and query.auditState != ''">
+                  and req.submit_state = #{query.auditState}
+            </if>
+            <if test="query.undertakerId != null and query.undertakerId != ''">
+                  and a.undertaker_id = #{query.undertakerId}
+            </if>
+            <if test="query.requestIds!=null and query.requestIds.size() > 0">
+                  and req.id in
+                  <foreach collection="query.requestIds" item="item" open="(" separator="," close=")">
+                        #{item}
+                  </foreach>
+            </if>
+            <if test="null != query.mdgCodes and query.mdgCodes != ''">
+                  AND req.mdg_cat_code IN
+                  <foreach collection="query.mdgCodes.split(',')" item="item" open="(" separator="," close=")">
+                        #{item}
+                  </foreach>
+            </if>
+            <if test="null != query.mdmCodes and query.mdmCodes != ''">
+                  AND req.mdm_cat_code IN
+                  <foreach collection="query.mdmCodes.split(',')" item="item" open="(" separator="," close=")">
+                        #{item}
+                  </foreach>
+            </if>
+            <if test="query.ownMdmCodes!=null and query.ownMdmCodes.size() > 0">
+                  and req.mdm_cat_code in
+                  <foreach collection="query.ownMdmCodes" item="item" open="(" separator="," close=")">
+                        #{item}
+                  </foreach>
+            </if>
+            <if test="query.thirdPartyProductBrand != null and query.thirdPartyProductBrand != ''">
+                  and req.third_party_product_brand LIKE CONCAT('%',#{query.thirdPartyProductBrand},'%')
+            </if>
+            <if test="query.thirdPartyProductSource != null and query.thirdPartyProductSource != ''">
+                  and req.third_party_product_source = #{query.thirdPartyProductSource}
+            </if>
+            <if test="query.referenceGoodsPlatform != null and query.referenceGoodsPlatform != ''">
+                  and req.reference_goods_platform = #{query.referenceGoodsPlatform}
+            </if>
+            <if test="query.prodInfoGoodsType != null and query.prodInfoGoodsType != ''">
+                  and req.prod_info_goods_type = #{query.prodInfoGoodsType}
+            </if>
+            <if test="query.prodInfoGoodsTypeCode != null and query.prodInfoGoodsTypeCode != ''">
+                  and req.prod_info_goods_type_code = #{query.prodInfoGoodsTypeCode}
+            </if>
+            <if test="query.prodInfoGoodsTypeName != null and query.prodInfoGoodsTypeName != ''">
+                  and req.prod_info_goods_type_name = #{query.prodInfoGoodsTypeName}
+            </if>
+            <if test="query.prodInfoBarCode != null and query.prodInfoBarCode != ''">
+                  and req.prod_info_bar_code LIKE CONCAT('%',#{query.prodInfoBarCode},'%')
+            </if>
+            <if test="query.prodInfoName != null and query.prodInfoName != ''">
+                  and req.prod_info_name LIKE CONCAT('%',#{query.prodInfoName},'%')
+            </if>
+            <if test="query.prodInfoBrand != null and query.prodInfoBrand != ''">
+                  and req.prod_info_brand LIKE CONCAT('%',#{query.prodInfoBrand},'%')
+            </if>
+            <if test="query.prodInfoModel != null and query.prodInfoModel != ''">
+                  and req.prod_info_model LIKE CONCAT('%',#{query.prodInfoModel},'%')
+            </if>
+            <if test="query.prodInfoSpecifications != null and query.prodInfoSpecifications != ''">
+                  and req.prod_info_specifications LIKE CONCAT('%',#{query.prodInfoSpecifications},'%')
+            </if>
+            <if test="query.prodInfoUnit != null and query.prodInfoUnit != ''">
+                  and req.prod_info_unit = #{query.prodInfoUnit}
+            </if>
+            <if test="query.prodInfoPackingSize != null and query.prodInfoPackingSize != ''">
+                  and req.prod_info_packing_size LIKE CONCAT('%',#{query.prodInfoPackingSize},'%')
+            </if>
+            <if test="query.prodInfoColor != null and query.prodInfoColor != ''">
+                  and req.prod_Info_color LIKE CONCAT('%',#{query.prodInfoColor},'%')
+            </if>
+            <if test="query.prodInfoWeight != null and query.prodInfoWeight != ''">
+                  and req.prod_Info_weight LIKE CONCAT('%',#{query.prodInfoWeight},'%')
+            </if>
+            <if test="query.prodInfoMaterial != null and query.prodInfoMaterial != ''">
+                  and req.prod_Info_material LIKE CONCAT('%',#{query.prodInfoMaterial},'%')
+            </if>
+            <if test="query.prodInfoPower != null and query.prodInfoPower != ''">
+                  and req.prod_Info_power LIKE CONCAT('%',#{query.prodInfoPower},'%')
+            </if>
+            <if test="query.prodInfoVoltage != null and query.prodInfoVoltage != ''">
+                  and req.prod_Info_voltage LIKE CONCAT('%',#{query.prodInfoVoltage},'%')
+            </if>
+            <if test="query.mdgCategoryAttributiveJson != null and query.mdgCategoryAttributiveJson != ''">
+                  and req.mdg_category_attributive_json LIKE CONCAT('%',#{query.mdgCategoryAttributiveJson},'%')
+            </if>
+            <if test="query.prodInfoCapacity != null and query.prodInfoCapacity != ''">
+                  and req.prod_Info_capacity LIKE CONCAT('%',#{query.prodInfoCapacity},'%')
+            </if>
+            <if test="query.prodInfoOtherRequirements != null and query.prodInfoOtherRequirements != ''">
+                  and req.prod_info_other_requirements LIKE CONCAT('%',#{query.prodInfoOtherRequirements},'%')
+            </if>
+            <if test="query.evaluationBatchCode != null and query.evaluationBatchCode != ''">
+                  and a.evaluation_batch_code = #{query.evaluationBatchCode}
+            </if>
+            <if test="query.createUserDeptName != null and query.createUserDeptName != ''">
+                  and req.create_user_dept_name LIKE CONCAT('%',#{query.createUserDeptName},'%')
+            </if>
+            ORDER BY
+                  req.updated_time DESC,
+                  req.purchase_record DESC,
+                  req.id DESC
+      </select>
+    <select id="selectEncodingFlagCount" resultType="com.cnpc.shop.standardcommodity.vo.AdjustEncodingFlagCountVO">
+          SELECT
+          req.adjust_batch_code,
+          COALESCE ( count( 0 ), 0 ) flagNum
+          FROM
+          tb_adjust_needs_request req
+          WHERE
+          req.del_flag = 0 and req.adjust_batch_code in
+          <foreach collection="adjustBatchCodes" item="item" index="index" open="(" close=")" separator=",">
+                #{item}
+          </foreach>
+          and req.evaluation_state =#{evaluationState}
+          and (req.mdm_adjust_flag = 1 or req.alpha_adjust_flag=1)
+          GROUP BY
+          req.adjust_batch_code
+    </select>
+</mapper>

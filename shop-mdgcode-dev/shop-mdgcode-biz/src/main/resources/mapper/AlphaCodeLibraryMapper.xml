@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.mdgcode.mapper.AlphaCodeLibraryMapper">
+
+    <resultMap id="alphaCodeLibraryMap" type="com.cnpc.shop.mdgcode.entity.AlphaCodeLibrary">
+        <id property="id" column="id"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="updatedTime" column="updated_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="revision" column="revision"/>
+        <result property="alphaCode" column="alpha_code"/>
+        <result property="alphaUnit" column="alpha_unit"/>
+        <result property="alphaDescription" column="alpha_description"/>
+        <result property="alphaMaterialType" column="alpha_material_type"/>
+        <result property="alphaMaterialGroup" column="alpha_material_group"/>
+        <result property="crossFactoryStatus" column="cross_factory_status"/>
+    </resultMap>
+    <select id="getAlphaCodePage" resultType="com.cnpc.shop.mdgcode.entity.AlphaCodeLibrary">
+        select * from tb_alpha_code_library
+        <where>
+            del_flag = 0
+            <if test="query.alphaCode !=null and  query.alphaCode != ''">
+                and alpha_code = #{query.alphaCode}
+            </if>
+            <if test="query.alphaUnit !=null and  query.alphaUnit != ''">
+                and alpha_unit = #{query.alphaUnit}
+            </if>
+            <if test="query.alphaDescription !=null and  query.alphaDescription != ''">
+                and alpha_description like concat('%', {query.alphaDescription},'%')
+            </if>
+            <if test="query.alphaMaterialType !=null and  query.alphaMaterialType != ''">
+                and alpha_material_type = #{query.alphaMaterialType}
+            </if>
+            <if test="query.alphaMaterialGroup !=null and  query.alphaMaterialGroup != ''">
+                and alpha_material_group = #{query.alphaMaterialGroup}
+            </if>
+            <if test="query.alphaMaterialGroups !=null and  query.alphaMaterialGroups.size() > 0">
+                and alpha_material_group in
+                <foreach item="item" collection="query.alphaMaterialGroups" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+
+        </where>
+        order by alpha_material_group asc ,alpha_code asc
+    </select>
+</mapper>

@@ -1,0 +1,45 @@
+<?xml version="1.0"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+		 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+		 xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+            http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>com.cnpc</groupId>
+		<artifactId>shop-notify</artifactId>
+		<version>1.0.0-SNAPSHOT</version>
+	</parent>
+
+	<artifactId>shop-notify-api</artifactId>
+
+	<dependencies>
+		<!--core 工具类-->
+		<dependency>
+			<groupId>com.cnpc</groupId>
+			<artifactId>shop-common-core</artifactId>
+		</dependency>
+		<!--mybatis plus extension,包含了mybatis plus core-->
+		<dependency>
+			<groupId>com.baomidou</groupId>
+			<artifactId>mybatis-plus-extension</artifactId>
+		</dependency>
+		<!--feign 工具类-->
+		<dependency>
+			<groupId>com.cnpc</groupId>
+			<artifactId>shop-common-feign</artifactId>
+		</dependency>
+		<!--必备: 依赖api模块-->
+<!--		<dependency>
+			<groupId>com.cnpc</groupId>
+			<artifactId>shop-oa-api</artifactId>
+			<version>1.0.0-SNAPSHOT</version>
+		</dependency>-->
+		<!-- excel-->
+		<dependency>
+			<groupId>cn.afterturn</groupId>
+			<artifactId>easypoi-base</artifactId>
+			<version>4.2.0</version>
+			<scope>compile</scope>
+		</dependency>
+	</dependencies>
+</project>

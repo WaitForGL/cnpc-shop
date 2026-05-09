@@ -1,0 +1,4 @@
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
+    com.cnpc.shop.common.log.LogAutoConfiguration
+org.springframework.context.ApplicationContextInitializer=\
+    com.cnpc.shop.common.log.init.ApplicationLoggerInitializer

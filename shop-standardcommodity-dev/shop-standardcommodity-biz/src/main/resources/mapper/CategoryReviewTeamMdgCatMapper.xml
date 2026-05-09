@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.standardcommodity.mapper.CategoryReviewTeamMdgCatMapper">
+
+    <resultMap id="categoryReviewTeamMdgCatMap" type="com.cnpc.shop.standardcommodity.entity.CategoryReviewTeamMdgCat">
+        <id property="id" column="id"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedTime" column="updated_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="revision" column="revision"/>
+        <result property="reviewTeamId" column="review_team_id"/>
+        <result property="catCode" column="cat_code"/>
+        <result property="catName" column="cat_name"/>
+    </resultMap>
+    <delete id="physicalDelByReviewTeamId">
+        delete from tb_category_review_team_mdg_cat where review_team_id = #{reviewTeamId}
+    </delete>
+
+    <select id="selectTeamNameByMdgTopCode"
+            resultType="com.cnpc.shop.standardcommodity.entity.CategoryReviewTeamMdgCat">
+        select mdgc.*,cteam.team_name from tb_category_review_team_mdg_cat mdgc inner join tb_category_review_team cteam
+        on mdgc.review_team_id = cteam.id and cteam.del_flag = 0
+        <where>
+            mdgc.del_flag=0
+            <if test="mdgCatCodeTops != null and mdgCatCodeTops.size() > 0">
+                and mdgc.cat_code in
+                <foreach collection="mdgCatCodeTops" item="item" index="index" open="(" close=")" separator=",">
+                    #{item}
+                </foreach>
+            </if>
+        </where>
+    </select>
+    <select id="selectTeamNameMapByCatCode" resultType="java.util.Map">
+        SELECT
+        m.cat_code,
+        t.team_name
+        FROM
+        tb_category_review_team_mdg_cat m
+        INNER JOIN tb_category_review_team t ON m.review_team_id = t.id
+        WHERE
+        m.del_flag = 0
+        AND t.del_flag = 0
+        <if test="query.categoryReviewTeamIdList != null and query.categoryReviewTeamIdList.size() > 0">
+            AND t.id IN
+            <foreach collection="query.categoryReviewTeamIdList" item="teamId" open="(" separator="," close=")">
+                #{teamId}
+            </foreach>
+        </if>
+    </select>
+
+    <select id="selectTeamNameMapByTeamId" resultType="com.cnpc.shop.standardcommodity.entity.CategoryReviewTeamMdgCat">
+        SELECT
+        m.cat_code,
+        t.team_name
+        FROM
+        tb_category_review_team_mdg_cat m
+        INNER JOIN tb_category_review_team t ON m.review_team_id = t.id
+        WHERE
+        m.del_flag = 0
+        AND t.del_flag = 0
+        <if test="query.categoryReviewTeamIdList != null and query.categoryReviewTeamIdList.size() > 0">
+            AND t.id IN
+            <foreach collection="query.categoryReviewTeamIdList" item="teamId" open="(" separator="," close=")">
+                #{teamId}
+            </foreach>
+        </if>
+    </select>
+</mapper>

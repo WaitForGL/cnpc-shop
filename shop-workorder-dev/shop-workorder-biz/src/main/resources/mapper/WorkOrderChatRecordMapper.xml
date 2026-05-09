@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.workorder.mapper.WorkOrderChatRecordMapper">
+
+  <resultMap id="workOrderChatRecordMap" type="com.cnpc.shop.workorder.entity.WorkOrderChatRecord">
+                  <id property="id" column="id"/>
+                        <result property="createdBy" column="created_by"/>
+                        <result property="createdTime" column="created_time"/>
+                        <result property="updatedBy" column="updated_by"/>
+                        <result property="updatedTime" column="updated_time"/>
+                        <result property="delFlag" column="del_flag"/>
+                        <result property="deptId" column="dept_id"/>
+                        <result property="tenantId" column="tenant_id"/>
+                        <result property="revision" column="revision"/>
+                        <result property="workOrderId" column="work_order_id"/>
+                        <result property="sender" column="sender"/>
+                        <result property="senderType" column="sender_type"/>
+                        <result property="recipient" column="recipient"/>
+                        <result property="message" column="message"/>
+                        <result property="sendTime" column="send_time"/>
+                        <result property="isRead" column="is_read"/>
+                        <result property="messageType" column="message_type"/>
+            </resultMap>
+</mapper>

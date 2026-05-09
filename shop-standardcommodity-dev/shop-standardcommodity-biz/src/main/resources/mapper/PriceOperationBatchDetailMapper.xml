@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.standardcommodity.mapper.PriceOperationBatchDetailMapper">
+
+    <resultMap id="priceOperationBatchDetailMap" type="com.cnpc.shop.standardcommodity.entity.PriceOperationBatchDetail">
+        <id property="id" column="id"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedTime" column="updated_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="revision" column="revision"/>
+        <result property="thirdPartyProductId" column="third_party_product_id"/>
+        <result property="thirdPartyProductName" column="third_party_product_name"/>
+        <result property="thirdPartyProductSource" column="third_party_product_source"/>
+        <result property="requestNumber" column="request_number"/>
+        <result property="submissionType" column="submission_type"/>
+        <result property="initialSubmissionTime" column="initial_submission_time"/>
+        <result property="priorityLevel" column="priority_level"/>
+        <result property="undertakerId" column="undertaker_id"/>
+        <result property="undertakerName" column="undertaker_name"/>
+        <result property="undertakerFullName" column="undertaker_full_name"/>
+        <result property="undertakerTime" column="undertaker_time"/>
+        <result property="mdgCategoryId" column="mdg_category_id"/>
+        <result property="mdgCatCode" column="mdg_cat_code"/>
+        <result property="mdgCatName" column="mdg_cat_name"/>
+        <result property="mdgUnitCode" column="mdg_unit_code"/>
+        <result property="mdgUnit" column="mdg_unit"/>
+        <result property="mdgCategoryAttributiveJson" column="mdg_category_attributive_json"/>
+        <result property="mdmId" column="mdm_id"/>
+        <result property="mdmCatCode" column="mdm_cat_code"/>
+        <result property="mdmCatName" column="mdm_cat_name"/>
+        <result property="mdmUnitCode" column="mdm_unit_code"/>
+        <result property="mdmUnit" column="mdm_unit"/>
+        <result property="mdmCategoryAttributiveJson" column="mdm_category_attributive_json"/>
+        <result property="mdgSku" column="mdg_sku"/>
+        <result property="mdmSku" column="mdm_sku"/>
+        <result property="prodInfoName" column="prod_info_name"/>
+        <result property="prodInfoOtherRequirements" column="prod_info_other_requirements"/>
+        <result property="prodInfoDescription" column="prod_info_description"/>
+        <result property="pastGoodsPrice" column="past_goods_price"/>
+        <result property="referenceGoodsPrice" column="reference_goods_price"/>
+        <result property="referenceGoodsPlatform" column="reference_goods_platform"/>
+        <result property="auditStatus" column="audit_status"/>
+        <result property="priceBatchCode" column="price_batch_code"/>
+    </resultMap>
+</mapper>

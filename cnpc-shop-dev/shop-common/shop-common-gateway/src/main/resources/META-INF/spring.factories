@@ -1,0 +1,2 @@
+org.springframework.boot.diagnostics.FailureAnalyzer=\
+com.cnpc.shop.common.gateway.exception.RouteCheckFailureAnalyzer

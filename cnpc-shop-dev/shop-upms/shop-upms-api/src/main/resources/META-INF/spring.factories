@@ -1,0 +1,8 @@
+# 配置 feignclient 的全类名路径， 避免包名不规范无法扫描问题
+com.cnpc.shop.common.feign.shopFeignAutoConfiguration=\
+  com.cnpc.shop.admin.api.feign.RemoteDataScopeService,\
+  com.cnpc.shop.admin.api.feign.RemoteLogService,\
+  com.cnpc.shop.admin.api.feign.RemoteParamService,\
+  com.cnpc.shop.admin.api.feign.RemoteTenantService,\
+  com.cnpc.shop.admin.api.feign.RemoteTokenService,\
+  com.cnpc.shop.admin.api.feign.RemoteUserService

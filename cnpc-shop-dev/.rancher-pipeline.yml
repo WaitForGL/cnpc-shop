@@ -1,0 +1,27 @@
+stages:
+- name: build
+  steps:
+  - runScriptConfig:
+      image: 10.134.22.221/maven/maven3.6.0:1.0.0
+      shellScript: |-
+        mvn clean package -Dmaven.test.skip=true
+        ls
+        ls ./shop-upms/shop-upms-biz
+- name: image
+  steps:
+  - publishImageConfig:
+      dockerfilePath: ./shop-upms/shop-upms-biz/Dockerfile
+      buildContext: .
+      tag: cnpc-shop-dev/shop-upms:${CICD_EXECUTION_SEQUENCE}
+      pushRemote: true
+      registry: 10.134.22.221
+    env:
+      PLUGIN_DEBUG: "true"
+      PLUGIN_INSECURE: "true"
+- name: deploy
+  steps:
+  - applyYamlConfig:
+      path: ./shop-upms/deployment.yaml
+timeout: 60
+branch: {}
+notification: {}

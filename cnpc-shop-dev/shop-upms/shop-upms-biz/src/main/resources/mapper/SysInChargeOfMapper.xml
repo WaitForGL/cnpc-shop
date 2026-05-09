@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cnpc.shop.admin.mapper.SysInChargeOfMapper">
+    <resultMap id="pageMap" type="com.cnpc.shop.admin.api.vo.InChargeOfVO">
+        <result property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="fullName" column="fullname"/>
+        <result property="username" column="username"/>
+        <result property="deptName" column="dept_name"/>
+        <result property="deptIds" column="dept_ids"/>
+        <result property="deptScope" column="dept_scope"/>
+    </resultMap>
+
+    <select id="page" resultMap="pageMap">
+        SELECT i.id,
+               i.user_id,
+               u.fullname,
+               u.username,
+               u.dept_id,
+               d1.`name`                                     dept_name,
+               i.dept_ids,
+               (
+                   SELECT GROUP_CONCAT(d.`name`)
+                   FROM sys_dept d
+                   WHERE FIND_IN_SET(d.dept_id, i.dept_ids)) dept_scope
+        FROM sys_in_charge_of i
+                 LEFT JOIN sys_user u ON u.user_id = i.user_id
+                 LEFT JOIN sys_dept d1 ON d1.dept_id = u.dept_id
+        <where>
+            i.del_flag = 0
+            <if test="query.fullName != null and query.fullName != ''" >
+                AND u.fullname LIKE CONCAT('%',#{query.fullName},'%')
+            </if>
+            <if test="query.deptId != null and query.deptId != ''" >
+                AND u.dept_id = #{query.deptId}
+            </if>
+        </where>
+    </select>
+</mapper>

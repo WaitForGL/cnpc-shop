@@ -1,0 +1,1739 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.standardcommodity.mapper.NeedsRequestMapper">
+    <resultMap id="needsRequestMap" type="com.cnpc.shop.standardcommodity.entity.NeedsRequest">
+        <id property="id" column="id"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedTime" column="updated_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="revision" column="revision"/>
+        <result property="thirdPartyProductId" column="third_party_product_id"/>
+        <result property="thirdPartyProductSource" column="third_party_product_source"/>
+        <result property="mdgCategoryId" column="mdg_category_id"/>
+        <result property="mdgCatCode" column="mdg_cat_code"/>
+        <result property="mdgCatName" column="mdg_cat_name"/>
+        <result property="mdgUnitCode" column="mdg_unit_code"/>
+        <result property="mdgUnit" column="mdg_unit"/>
+        <result property="mdmId" column="mdm_id"/>
+        <result property="mdmCatCode" column="mdm_cat_code"/>
+        <result property="mdmCatName" column="mdm_cat_name"/>
+        <result property="mdmUnitCode" column="mdm_unit_code"/>
+        <result property="mdmUnit" column="mdm_unit"/>
+        <result property="prodInfoName" column="prod_info_name"/>
+        <result property="prodInfoBrand" column="prod_info_brand"/>
+        <result property="prodInfoOtherRequirements" column="prod_info_other_requirements"/>
+        <result property="prodInfoDescription" column="prod_info_description"/>
+        <result property="submissionType" column="submission_type"/>
+        <result property="referenceGoodsLink" column="reference_goods_link"/>
+        <result property="referenceGoodsPrice" column="reference_goods_price"/>
+        <result property="referenceGoodsPlatform" column="reference_goods_platform"/>
+    </resultMap>
+    <select id="getGroupPage" resultType="com.cnpc.shop.standardcommodity.vo.needsrequest.NeedsRequestAdminListVO">
+        SELECT a.*
+        FROM (SELECT count(0) request_number,
+        min(req.reporter_submit_date) initial_submission_time,
+        min(req.id) as min_id,
+        GROUP_CONCAT(req.create_user_dept_name) as submit_unit,
+        GROUP_CONCAT(req.id) as id,
+        <foreach collection="query.fieldList" item="item" index="index" open="" close="" separator=",">
+            req.${item}
+        </foreach>
+        FROM tb_needs_request req
+        WHERE
+        req.del_flag = '0' and req.enterprise_pre_review_state = 2
+        <if test="query.deptIds != null">
+            and req.dept_id in
+            <foreach collection="query.deptIds" item="item" index="index" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+        </if>
+        <if test="query.status != null and query.status != ''">
+            and req.submit_state = #{query.status}
+        </if>
+        <if test="query.prodInfoGoodsType != null and query.prodInfoGoodsType != ''">
+            and req.prod_info_goods_type = #{query.prodInfoGoodsType}
+        </if>
+        <if test="query.prodInfoGoodsTypeCode != null and query.prodInfoGoodsTypeCode != ''">
+            and req.prod_info_goods_type_code = #{query.prodInfoGoodsTypeCode}
+        </if>
+        <if test="query.prodInfoGoodsTypeName != null and query.prodInfoGoodsTypeName != ''">
+            and req.prod_info_goods_type_name = #{query.prodInfoGoodsTypeName}
+        </if>
+        <if test="query.prodInfoName != null and query.prodInfoName != ''">
+            and req.prod_info_name LIKE CONCAT('%',#{query.prodInfoName},'%')
+        </if>
+        <if test="query.prodInfoBrand != null and query.prodInfoBrand != ''">
+            and req.prod_info_brand LIKE CONCAT('%',#{query.prodInfoBrand},'%')
+        </if>
+        <if test="query.prodInfoModel != null and query.prodInfoModel != ''">
+            and req.prod_info_model LIKE CONCAT('%',#{query.prodInfoModel},'%')
+        </if>
+        <if test="query.prodInfoSpecifications != null and query.prodInfoSpecifications != ''">
+            and req.prod_info_specifications LIKE CONCAT('%',#{query.prodInfoSpecifications},'%')
+        </if>
+        <if test="query.prodInfoUnit != null and query.prodInfoUnit != ''">
+            and req.prod_info_unit LIKE CONCAT('%',#{query.prodInfoUnit},'%')
+        </if>
+        <if test="query.prodInfoPackingSize != null and query.prodInfoPackingSize != ''">
+            and req.prod_info_packing_size LIKE CONCAT('%',#{query.prodInfoPackingSize},'%')
+        </if>
+        GROUP BY
+        <foreach collection="query.fieldList" item="item" index="index" open="" close="" separator=",">
+            req.${item}
+        </foreach>
+        ) a
+        ORDER BY a.request_number DESC, a.initial_submission_time ASC ,a.min_id ASC
+    </select>
+
+    <select id="getUnGroupPage" resultType="com.cnpc.shop.standardcommodity.vo.needsrequest.NeedsRequestListVO">
+        select req.*,record.audit_time as undertaker_time,record.audit_remark as operation_audit_remark,record.auditor_full_name as undertaker_full_name,
+        CASE req.submission_type
+        WHEN '1' THEN
+        (select CONCAT('https://item.jd.com/',ware_id,'.html') from tb_needs_request_third_product where id = req.needs_request_third_product_id)
+        ELSE
+        reference_goods_link
+        END as link,
+        (SELECT count(0) FROM tb_needs_request_merge t2 WHERE t2.del_flag= 0 and  req.id = t2.main_need_request_id and merge_level=#{query.mergeLevel}) as mergeNumber,
+        (SELECT count(0) FROM tb_needs_request_merge t2 WHERE t2.del_flag= 0 and  req.id = t2.merged_need_request_id) as isMerged
+        from tb_needs_request req LEFT JOIN tb_process_audit_record record ON record.id =
+        ( SELECT record_in.id FROM tb_process_audit_record record_in WHERE record_in.business_id = req.id and record_in.audit_status not in ('0','-2') ORDER BY record_in.audit_time DESC LIMIT 1 )
+        <where>
+            req.del_flag = 0
+            <include refid="requestQueryParam"></include>
+        </where>
+        order by req.updated_time desc,req.purchase_record desc,req.id desc
+    </select>
+
+    <sql id="requestQueryParam">
+        <if test="query.createdBy != null and query.createdBy != ''">
+            and req.created_by = #{query.createdBy}
+        </if>
+        <if test="query.deptId != null and query.deptId != ''">
+            and req.dept_id = #{query.deptId}
+        </if>
+        <if test="query.reporterSubmitDateStart != null and query.reporterSubmitDateEnd != null">
+            and req.reporter_submit_date between #{query.reporterSubmitDateStart} and #{query.reporterSubmitDateEnd}
+        </if>
+        <if test="query.status != null and query.status != ''">
+            and req.submit_state = #{query.status}
+        </if>
+        <if test="query.eqStatuses != null and query.eqStatuses.size() > 0">
+            and req.submit_state in
+            <foreach collection="query.eqStatuses" item="item" index="index" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+        </if>
+        <if test="query.deptIds != null and query.deptIds.size() > 0">
+            and req.dept_id in
+            <foreach collection="query.deptIds" item="item" index="index" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+        </if>
+        <if test="null != query.ids and query.ids.size() > 0">
+            AND req.id IN
+            <foreach collection="query.ids" item="item" index="index" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+        </if>
+        <if test="null != query.mdgCodes and query.mdgCodes != ''">
+            AND req.mdg_cat_code IN
+            <foreach collection="query.mdgCodes.split(',')" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="query.purchaseRecord != null and query.purchaseRecord != ''">
+            and req.purchase_record = #{query.purchaseRecord}
+        </if>
+        <if test="query.thirdPartyProductBrand != null and query.thirdPartyProductBrand != ''">
+            and req.third_party_product_brand LIKE CONCAT('%',#{query.thirdPartyProductBrand},'%')
+        </if>
+        <if test="query.thirdPartyProductSource != null and query.thirdPartyProductSource != ''">
+            and req.third_party_product_source = #{query.thirdPartyProductSource}
+        </if>
+        <if test="query.referenceGoodsPlatform != null and query.referenceGoodsPlatform != ''">
+            and req.reference_goods_platform = #{query.referenceGoodsPlatform}
+        </if>
+        <if test="query.prodInfoGoodsType != null and query.prodInfoGoodsType != ''">
+            and req.prod_info_goods_type = #{query.prodInfoGoodsType}
+        </if>
+        <if test="query.prodInfoGoodsTypeCode != null and query.prodInfoGoodsTypeCode != ''">
+            and req.prod_info_goods_type_code = #{query.prodInfoGoodsTypeCode}
+        </if>
+        <if test="query.prodInfoGoodsTypeName != null and query.prodInfoGoodsTypeName != ''">
+            and req.prod_info_goods_type_name = #{query.prodInfoGoodsTypeName}
+        </if>
+        <if test="query.prodInfoBarCode != null and query.prodInfoBarCode != ''">
+            and req.prod_info_bar_code LIKE CONCAT('%',#{query.prodInfoBarCode},'%')
+        </if>
+        <if test="query.prodInfoName != null and query.prodInfoName != ''">
+            and req.prod_info_name LIKE CONCAT('%',#{query.prodInfoName},'%')
+        </if>
+        <if test="query.prodInfoBrand != null and query.prodInfoBrand != ''">
+            and req.prod_info_brand LIKE CONCAT('%',#{query.prodInfoBrand},'%')
+        </if>
+        <if test="query.prodInfoModel != null and query.prodInfoModel != ''">
+            and req.prod_info_model LIKE CONCAT('%',#{query.prodInfoModel},'%')
+        </if>
+        <if test="query.prodInfoSpecifications != null and query.prodInfoSpecifications != ''">
+            and req.prod_info_specifications LIKE CONCAT('%',#{query.prodInfoSpecifications},'%')
+        </if>
+        <if test="query.prodInfoUnit != null and query.prodInfoUnit != ''">
+            and req.prod_info_unit LIKE CONCAT('%',#{query.prodInfoUnit},'%')
+        </if>
+        <if test="query.prodInfoPackingSize != null and query.prodInfoPackingSize != ''">
+            and req.prod_info_packing_size LIKE CONCAT('%',#{query.prodInfoPackingSize},'%')
+        </if>
+        <if test="query.prodInfoColor != null and query.prodInfoColor != ''">
+            and req.prod_Info_color LIKE CONCAT('%',#{query.prodInfoColor},'%')
+        </if>
+        <if test="query.prodInfoWeight != null and query.prodInfoWeight != ''">
+            and req.prod_Info_weight LIKE CONCAT('%',#{query.prodInfoWeight},'%')
+        </if>
+        <if test="query.prodInfoMaterial != null and query.prodInfoMaterial != ''">
+            and req.prod_Info_material LIKE CONCAT('%',#{query.prodInfoMaterial},'%')
+        </if>
+        <if test="query.prodInfoPower != null and query.prodInfoPower != ''">
+            and req.prod_Info_power LIKE CONCAT('%',#{query.prodInfoPower},'%')
+        </if>
+        <if test="query.prodInfoVoltage != null and query.prodInfoVoltage != ''">
+            and req.prod_Info_voltage LIKE CONCAT('%',#{query.prodInfoVoltage},'%')
+        </if>
+        <if test="query.prodInfoCapacity != null and query.prodInfoCapacity != ''">
+            and req.prod_Info_capacity LIKE CONCAT('%',#{query.prodInfoCapacity},'%')
+        </if>
+        <if test="query.prodInfoOtherRequirements != null and query.prodInfoOtherRequirements != ''">
+            and req.prod_info_other_requirements LIKE CONCAT('%',#{query.prodInfoOtherRequirements},'%')
+        </if>
+        <if test="query.createUserDeptName != null and query.createUserDeptName != ''">
+            and req.create_user_dept_name LIKE CONCAT('%',#{query.createUserDeptName},'%')
+        </if>
+    </sql>
+
+
+    <select id="getAdminUnGroupPage" resultType="com.cnpc.shop.standardcommodity.vo.needsrequest.NeedsRequestListVO">
+        select req.*,record.audit_time as undertaker_time,record.audit_remark as operation_audit_remark,record.auditor_full_name as undertaker_full_name,
+        CASE req.submission_type
+        WHEN '1' THEN
+        (select CONCAT('https://item.jd.com/',ware_id,'.html') from tb_needs_request_third_product where id = req.needs_request_third_product_id)
+        ELSE
+        reference_goods_link
+        END as link,
+        (SELECT count(0) FROM tb_needs_request_merge t2 WHERE t2.del_flag= 0 and  req.id = t2.main_need_request_id and merge_level=#{query.mergeLevel}) as mergeNumber,
+        (SELECT count(0) FROM tb_needs_request_merge t2 WHERE t2.del_flag= 0 and  req.id = t2.merged_need_request_id) as isMerged
+        from tb_needs_request req LEFT JOIN tb_process_audit_record record ON record.id =
+        ( SELECT record_in.id FROM tb_process_audit_record record_in WHERE record_in.business_id = req.id and record_in.audit_status not in ('0','-2') ORDER BY record_in.audit_time DESC LIMIT 1 )
+        <where>
+            req.del_flag = '0' and req.enterprise_pre_review_state = 2
+            <if test='query.queryMerge != null and query.queryMerge == "1" and query.mergeLevel != null and query.mergeLevel != ""'>
+                and NOT EXISTS ( SELECT 1 FROM tb_needs_request_merge t2 WHERE t2.del_flag= 0 and  req.id = t2.merged_need_request_id and merge_level=#{query.mergeLevel})
+            </if>
+            <include refid="requestQueryParam"></include>
+        </where>
+        order by req.updated_time desc,req.purchase_record desc,req.id desc
+    </select>
+
+    <select id="getUnauditedUnGroupPage" resultType="com.cnpc.shop.standardcommodity.vo.needsrequest.NeedsRequestListVO">
+        select req.*,
+        CASE submission_type
+        WHEN '1' THEN
+        (select CONCAT('https://item.jd.com/',ware_id,'.html') from tb_needs_request_third_product where id = needs_request_third_product_id)
+        ELSE
+        reference_goods_link
+        END as link,
+        record.audit_time as undertaker_time,record.audit_remark as operation_audit_remark,record.auditor_full_name as undertaker_full_name,
+        record.audit_status as recordAuditState
+        from tb_needs_request req LEFT JOIN tb_process_audit_record record ON record.id =
+        ( SELECT record_in.id FROM tb_process_audit_record record_in WHERE record_in.business_id = req.id ORDER BY record_in.audit_time DESC LIMIT 1 )
+        <where>
+            and req.del_flag = '0'  and req.enterprise_pre_review_state = 2
+            <if test="query.status != null and query.status != ''">
+                and req.submit_state = #{query.status}
+            </if>
+            <if test="query.deptIds != null and query.deptIds.size() > 0">
+                and req.dept_id in
+                <foreach collection="query.deptIds" item="item" index="index" open="(" close=")" separator=",">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="null != query.ids and query.ids.size() > 0">
+                AND req.id IN
+                <foreach collection="query.ids" item="item" index="index" open="(" close=")" separator=",">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="query.createUserDeptName != null and query.createUserDeptName != ''">
+                and req.create_user_dept_name LIKE CONCAT('%',#{query.createUserDeptName},'%')
+            </if>
+            <if test="query.purchaseRecord != null and query.purchaseRecord != ''">
+                and req.purchase_record = #{query.purchaseRecord}
+            </if>
+            <if test="query.deptId != null and query.deptId != ''">
+                and req.dept_id = #{query.deptId}
+            </if>
+            <if test="query.reporterSubmitDateStart != null and query.reporterSubmitDateEnd != null">
+                and req.reporter_submit_date between #{query.reporterSubmitDateStart} and #{query.reporterSubmitDateEnd}
+            </if>
+            <choose>
+                <when  test='"0" == query.pageType and query.prodInfoGoodsType == "nullQueryAll" '>
+                    and (req.prod_info_goods_type is null or req.prod_info_goods_type = '')
+                </when>
+                <when  test="query.prodInfoGoodsType != null and query.prodInfoGoodsType != ''">
+                    and req.prod_info_goods_type = #{query.prodInfoGoodsType}
+                </when>
+            </choose>
+            <choose>
+                <when  test='"0" == query.pageType and query.prodInfoGoodsTypeCode == "nullQueryAll" '>
+                    and (req.prod_info_goods_type_code is null or req.prod_info_goods_type_code = '')
+                </when>
+                <when  test="query.prodInfoGoodsTypeCode != null and query.prodInfoGoodsTypeCode != ''">
+                    and req.prod_info_goods_type_code = #{query.prodInfoGoodsTypeCode}
+                </when>
+            </choose>
+            <choose>
+                <when  test='"0" == query.pageType and query.prodInfoGoodsTypeName == "nullQueryAll" '>
+                    and (req.prod_info_goods_type_name is null or req.prod_info_goods_type_name = '')
+                </when>
+                <when  test="query.prodInfoGoodsTypeName != null and query.prodInfoGoodsTypeName != ''">
+                    and req.prod_info_goods_type_name = #{query.prodInfoGoodsTypeName}
+                </when>
+            </choose>
+            <choose>
+                <when  test='"0" == query.pageType and query.prodInfoBarCode == "nullQueryAll" '>
+                    and (req.prod_info_bar_code is null or req.prod_info_bar_code ='')
+                </when>
+                <when  test="query.prodInfoBarCode != null and query.prodInfoBarCode != ''">
+                    and req.prod_info_bar_code = #{query.prodInfoBarCode}
+                </when>
+            </choose>
+            <choose>
+                <when  test='"0" == query.pageType and query.prodInfoName == "nullQueryAll" '>
+                    and (req.prod_info_name is null or req.prod_info_name = '')
+                </when>
+                <when  test="query.prodInfoName != null and query.prodInfoName != ''">
+                    and req.prod_info_name = #{query.prodInfoName}
+                </when>
+            </choose>
+            <choose>
+                <when  test='"0" == query.pageType and query.prodInfoBrand == "nullQueryAll" '>
+                    and (req.prod_info_brand is null or req.prod_info_brand = '')
+                </when>
+                <when  test="query.prodInfoBrand != null and query.prodInfoBrand != ''">
+                    and req.prod_info_brand = #{query.prodInfoBrand}
+                </when>
+            </choose>
+            <choose>
+                <when  test='"0" == query.pageType and query.prodInfoModel == "nullQueryAll" '>
+                    and (req.prod_info_model is null or req.prod_info_model = '')
+                </when>
+                <when  test="query.prodInfoModel != null and query.prodInfoModel != ''">
+                    and req.prod_info_model = #{query.prodInfoModel}
+                </when>
+            </choose>
+            <choose>
+                <when  test='"0" == query.pageType and query.prodInfoSpecifications == "nullQueryAll" '>
+                    and (req.prod_info_specifications is null or req.prod_info_specifications ='')
+                </when>
+                <when  test="query.prodInfoSpecifications != null and query.prodInfoSpecifications != ''">
+                    and req.prod_info_specifications = #{query.prodInfoSpecifications}
+                </when>
+            </choose>
+            <choose>
+                <when  test='"0" == query.pageType and query.prodInfoUnit == "nullQueryAll" '>
+                    and (req.prod_info_unit is null or req.prod_info_unit ='')
+                </when>
+                <when  test="query.prodInfoUnit != null and query.prodInfoUnit != ''">
+                    and req.prod_info_unit = #{query.prodInfoUnit}
+                </when>
+            </choose>
+            <choose>
+                <when  test='"0" == query.pageType and query.prodInfoPackingSize == "nullQueryAll" '>
+                    and (req.prod_info_packing_size is null or req.prod_info_packing_size ='')
+                </when>
+                <when  test="query.prodInfoPackingSize != null and query.prodInfoPackingSize != ''">
+                    and req.prod_info_packing_size = #{query.prodInfoPackingSize}
+                </when>
+            </choose>
+            <choose>
+                <when  test='"0" == query.pageType and query.prodInfoColor == "nullQueryAll" '>
+                    and (req.prod_Info_color is null or req.prod_Info_color ='')
+                </when>
+                <when  test="query.prodInfoColor != null and query.prodInfoColor != ''">
+                    and req.prod_Info_color = #{query.prodInfoColor}
+                </when>
+            </choose>
+            <choose>
+                <when  test='"0" == query.pageType and query.prodInfoWeight == "nullQueryAll" '>
+                    and (req.prod_Info_weight is null or req.prod_Info_weight ='')
+                </when>
+                <when  test="query.prodInfoWeight != null and query.prodInfoWeight != ''">
+                    and req.prod_Info_weight = #{query.prodInfoWeight}
+                </when>
+            </choose>
+            <choose>
+                <when  test='"0" == query.pageType and query.prodInfoMaterial == "nullQueryAll" '>
+                    and (req.prod_Info_material is null or req.prod_Info_material ='')
+                </when>
+                <when  test="query.prodInfoMaterial != null and query.prodInfoMaterial != ''">
+                    and req.prod_Info_material = #{query.prodInfoMaterial}
+                </when>
+            </choose>
+            <choose>
+                <when  test='"0" == query.pageType and query.prodInfoPower == "nullQueryAll" '>
+                    and (req.prod_Info_power is null or req.prod_Info_power ='')
+                </when>
+                <when  test="query.prodInfoPower != null and query.prodInfoPower != ''">
+                    and req.prod_Info_power = #{query.prodInfoPower}
+                </when>
+            </choose>
+            <choose>
+                <when  test='"0" == query.pageType and query.prodInfoVoltage == "nullQueryAll" '>
+                    and (req.prod_Info_voltage is null or req.prod_Info_voltage ='')
+                </when>
+                <when  test="query.prodInfoVoltage != null and query.prodInfoVoltage != ''">
+                    and req.prod_Info_voltage = #{query.prodInfoVoltage}
+                </when>
+            </choose>
+            <choose>
+                <when  test='"0" == query.pageType and query.prodInfoCapacity == "nullQueryAll" '>
+                    and (req.prod_Info_capacity is null or req.prod_Info_capacity ='')
+                </when>
+                <when  test="query.prodInfoCapacity != null and query.prodInfoCapacity != ''">
+                    and req.prod_Info_capacity = #{query.prodInfoCapacity}
+                </when>
+            </choose>
+            <choose>
+                <when  test='"0" == query.pageType and query.prodInfoOtherRequirements == "nullQueryAll" '>
+                    and (req.prod_info_other_requirements is null or req.prod_info_other_requirements ='')
+                </when>
+                <when  test="query.prodInfoOtherRequirements != null and query.prodInfoOtherRequirements != ''">
+                    and req.prod_info_other_requirements = #{query.prodInfoOtherRequirements}
+                </when>
+            </choose>
+        </where>
+        order by req.updated_time desc,req.purchase_record desc,req.id desc
+    </select>
+
+    <select id="selectMaxPurchaseRecord" resultType="java.lang.Integer">
+        SELECT MAX(CAST(SUBSTRING(purchase_record, LOCATE(#{recordPre}, purchase_record) + 11) AS UNSIGNED)) AS max_serial_number
+        FROM tb_needs_request
+        <where>
+            purchase_record LIKE concat( #{recordPre}, '%' ) AND del_flag = 0
+        </where>
+    </select>
+    <select id="getNeedsRequestListByCategoryRemote"
+            resultType="com.cnpc.shop.standardcommodity.dto.CategoryNeedsRequestDTO">
+        SELECT
+            tn.submit_state
+        FROM
+            tb_needs_request tn
+                INNER JOIN tb_needs_request_third_product tnp ON tnp.needs_request_id = tn.id
+        WHERE
+            tn.del_flag = 0
+          AND tnp.del_flag = 0
+        <if test="query.mdgCatCode != null">
+            AND tn.mdg_cat_code = #{query.mdgCatCode}
+        </if>
+        <if test="query.mdmCatCode != null">
+            AND tn.mdm_cat_code = #{query.mdmCatCode}
+        </if>
+        <if test="query.source != null">
+            AND tnp.source = #{query.source}
+        </if>
+        <if test="query.thirdPartyCategory != null">
+            AND tnp.category = #{query.thirdPartyCategory}
+        </if>
+    </select>
+    <select id="getDataStatusForApprovalBatch"
+            resultType="com.cnpc.shop.standardcommodity.dto.BatchDataStatusDTO"></select>
+
+    <update id="updateUncheckBusinessFields" parameterType="com.cnpc.shop.standardcommodity.entity.NeedsRequest">
+        UPDATE tb_needs_request
+        <set>
+            updated_by = #{updatedBy},
+            updated_time = now(),
+            <if test="revision != null and revision !=''">
+                revision = #{revision} +1,
+            </if>
+            alpha_code = #{alphaCode},
+            alpha_code_have = #{alphaCodeHave},
+            mdg_category_id = #{mdgCategoryId},
+            mdg_cat_code = #{mdgCatCode},
+            mdg_cat_name = #{mdgCatName},
+            mdg_unit_code = #{mdgUnitCode},
+            mdg_unit = #{mdgUnit},
+            mdg_category_attributive_json = #{mdgCategoryAttributiveJson},
+            <if test="mdgShortDescription != null and mdgShortDescription !=''">
+                mdg_short_description = #{mdgShortDescription},
+            </if>
+            mdm_id = #{mdmId},
+            mdm_cat_code = #{mdmCatCode},
+            mdm_cat_name = #{mdmCatName},
+            mdm_unit_code = #{mdmUnitCode},
+            mdg_cat_code_top = #{mdgCatCodeTop},
+            mdg_info = #{mdgInfo},
+            reference_goods_link = #{referenceGoodsLink},
+            <if test="referenceGoodsPlatform != null and referenceGoodsPlatform !=''">
+                reference_goods_platform = #{referenceGoodsPlatform},
+            </if>
+            <if test="referenceGoodsPrice != null and referenceGoodsPrice !=''">
+                reference_goods_price = #{referenceGoodsPrice},
+            </if>
+            base_price = #{basePrice},
+            <if test="modelBasePrice != null and modelBasePrice !=''">
+                model_base_price = #{modelBasePrice},
+            </if>
+            prod_info_goods_type = #{prodInfoGoodsType},
+            prod_info_goods_type_dict = #{prodInfoGoodsTypeDict},
+            prod_info_goods_type_code = #{prodInfoGoodsTypeCode},
+            prod_info_goods_type_name = #{prodInfoGoodsTypeName},
+            prod_info_bar_code = #{prodInfoBarCode},
+            prod_info_name = #{prodInfoName},
+            prod_info_brand = #{prodInfoBrand},
+            prod_info_model = #{prodInfoModel},
+            prod_info_specifications = #{prodInfoSpecifications},
+            prod_info_unit = #{prodInfoUnit},
+            prod_info_packing_size = #{prodInfoPackingSize},
+            prod_info_color = #{prodInfoColor},
+            prod_info_weight = #{prodInfoWeight},
+            prod_info_material = #{prodInfoMaterial},
+            prod_info_power = #{prodInfoPower},
+            prod_info_voltage = #{prodInfoVoltage},
+            prod_info_capacity = #{prodInfoCapacity},
+            prod_info_other_requirements = #{prodInfoOtherRequirements},
+            whether_market_generality = #{whetherMarketGenerality},
+            whether_violate_tender_ban = #{whetherViolateTenderBan},
+            <if test="procurementListFirstIn != null and procurementListFirstIn !=''">
+                procurement_list_first_in = #{procurementListFirstIn},
+            </if>
+            <if test="prodInfoDescription != null and prodInfoDescription !=''">
+                prod_info_description = #{prodInfoDescription},
+            </if>
+        </set>
+        WHERE id = #{id}  AND del_flag = 0
+        <if test="revision != null and revision !=''">
+            AND revision = #{revision}
+        </if>
+    </update>
+
+    <!-- 更新数据状态 -->
+    <update id="updateRequestState">
+        update tb_needs_request set updated_time = now(), revision = revision + 1, submit_state = #{state}, updated_by = #{updateBy}
+        where del_flag = 0 and submit_state = #{stateNow} and id in
+        <foreach collection="ids" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+    </update>
+
+    <!-- 更新数据状态 -->
+    <update id="updatePublicityRequestState">
+        update tb_needs_request set updated_time = now(), revision = revision + 1, submit_state = #{state}, updated_by = #{updateBy}, publicity_opinion = #{publicityOpinion}
+        where del_flag = 0 and submit_state = #{stateNow} and id in
+        <foreach collection="ids" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+    </update>
+
+    <select id="selectAnnouncementProduct" resultType="com.cnpc.shop.standardcommodity.vo.OperationBatchDetailVO">
+        select
+        a.evaluation_batch_code, a.evaluation_batch_name, r.mdm_info, r.mdg_info,
+        CASE
+        WHEN r.submit_state = '53' THEN (
+        SELECT user_full_name
+        FROM tb_evaluation_review_record re
+        WHERE re.need_request_id = r.id and del_flag = 0
+        ORDER BY updated_by DESC
+        LIMIT 1
+        )
+        ELSE (
+        SELECT auditor_full_name
+        FROM tb_process_audit_record ar
+        WHERE audit_user_role_name = '集团工装部' AND ar.business_id = r.id and del_flag = 0
+        order by updated_time desc
+        limit 1
+        )
+        END AS evaluation_user_full_name,
+        CASE
+        WHEN r.submit_state = '53' THEN (
+        SELECT evaluation_remark
+        FROM tb_evaluation_review_record re
+        WHERE re.need_request_id = r.id AND re.del_flag = 0
+        ORDER BY updated_by DESC
+        LIMIT 1
+        )
+        ELSE ''
+        END AS evaluation_remark,
+        CASE
+        WHEN r.submit_state = '53' THEN (
+        SELECT updated_time
+        FROM tb_evaluation_review_record re
+        WHERE re.need_request_id = r.id AND re.del_flag = 0
+        ORDER BY updated_by DESC
+        LIMIT 1
+        )
+        ELSE
+        (
+        SELECT audit_time
+        FROM tb_process_audit_record ar
+        WHERE audit_user_role_name = '集团工装部' AND ar.business_id = r.id and del_flag = 0
+        order by updated_time desc
+        limit 1
+        )
+        END AS evaluation_time,
+        r.id, r.created_by, r.created_time, r.third_party_product_id, r.third_party_product_source, r.mdg_category_id, r.mdg_cat_code,
+        r.mdg_cat_name, r.mdg_unit_code, r.mdg_unit, r.mdm_id, r.mdm_cat_code, r.mdm_cat_name, r.mdm_unit_code, r.mdm_unit,
+        r.prod_info_name, r.prod_info_brand, r.prod_info_other_requirements, r.prod_info_description, r.submission_type,
+        r.reference_goods_link, r.reference_goods_price, r.reference_goods_platform, r.reporter_submit_date, r.create_user_dept_name,
+        r.submit_state, r.purchase_record, r.third_party_product_brand, r.prod_info_goods_type, r.prod_info_goods_type_dict,
+        r.prod_info_goods_type_code, r.prod_info_goods_type_name, r.prod_info_bar_code, r.prod_info_model, r.prod_info_specifications,
+        r.prod_info_unit, r.prod_info_packing_size, r.prod_Info_color, r.prod_Info_weight, r.prod_Info_material, r.prod_Info_power,
+        r.prod_Info_voltage, r.prod_Info_capacity, r.procurement_list_first_in, r.create_user_phone, r.create_user_full_name
+        from
+        tb_operation_batch ob inner join tb_operation_audit a on ob.batch_code = evaluation_batch_code and ob.del_flag = 0
+        inner join tb_needs_request r on a.needs_request_id = r.id and r.del_flag = 0
+        <where>
+            a.del_flag = 0 and ob.state = '2'
+            <if test="query.ids != null and query.ids.size() > 0">
+                and r.id in
+                <foreach collection="query.ids" item="item" index="index" open="(" close=")" separator=",">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="query.evaluationBatchCode != null and query.evaluationBatchCode != ''">
+                and a.evaluation_batch_code = #{query.evaluationBatchCode}
+            </if>
+            <if test="query.deptId != null and query.deptId != ''">
+                and r.dept_id = #{query.deptId}
+            </if>
+
+            <if test="query.prodInfoName != null and query.prodInfoName != ''">
+                and r.prod_info_name = #{query.prodInfoName}
+            </if>
+            <if test="query.prodInfoBrand != null and query.prodInfoBrand != ''">
+                and r.prod_info_brand = #{query.prodInfoBrand}
+            </if>
+            <if test="query.prodInfoOtherRequirements != null and query.prodInfoOtherRequirements != ''">
+                and r.prod_info_other_requirements = #{query.prodInfoOtherRequirements}
+            </if>
+
+            <if test="query.referenceGoodsPlatform != null and query.referenceGoodsPlatform != ''">
+                and r.reference_goods_platform = #{query.referenceGoodsPlatform}
+            </if>
+            <if test="query.reporterSubmitDateStart != null and query.reporterSubmitDateEnd != ''">
+                and r.reporter_submit_date between #{query.reporterSubmitDateStart} and #{query.reporterSubmitDateEnd}
+            </if>
+            <if test="query.createUserDeptName != null and query.createUserDeptName != ''">
+                and r.create_user_dept_name = #{query.createUserDeptName}
+            </if>
+            <if test="query.submitState != null and query.submitState != ''">
+                and r.submit_state = #{query.submitState}
+            </if>
+            <if test="query.purchaseRecord != null and query.purchaseRecord != ''">
+                and r.purchase_record = #{query.purchaseRecord}
+            </if>
+            <if test="query.thirdPartyProductBrand != null and query.thirdPartyProductBrand != ''">
+                and r.third_party_product_brand = #{query.thirdPartyProductBrand}
+            </if>
+            <if test="query.prodInfoGoodsType != null and query.prodInfoGoodsType != ''">
+                and r.prod_info_goods_type = #{query.prodInfoGoodsType}
+            </if>
+
+            <if test="query.prodInfoGoodsTypeCode != null and query.prodInfoGoodsTypeCode != ''">
+                and r.prod_info_goods_type_code = #{query.prodInfoGoodsTypeCode}
+            </if>
+            <if test="query.prodInfoGoodsTypeName != null and query.prodInfoGoodsTypeName != ''">
+                and r.prod_info_goods_type_name = #{query.prodInfoGoodsTypeName}
+            </if>
+            <if test="query.prodInfoBarCode != null and query.prodInfoBarCode != ''">
+                and r.prod_info_bar_code = #{query.prodInfoBarCode}
+            </if>
+            <if test="query.prodInfoModel != null and query.prodInfoModel != ''">
+                and r.prod_info_model = #{query.prodInfoModel}
+            </if>
+            <if test="query.prodInfoSpecifications != null and query.prodInfoSpecifications != ''">
+                and r.prod_info_specifications = #{query.prodInfoSpecifications}
+            </if>
+            <if test="query.prodInfoUnit != null and query.prodInfoUnit != ''">
+                and r.prod_info_unit = #{query.prodInfoUnit}
+            </if>
+            <if test="query.prodInfoPackingSize != null and query.prodInfoPackingSize != ''">
+                and r.prod_info_packing_size = #{query.prodInfoPackingSize}
+            </if>
+            <if test="query.prodInfoColor != null and query.prodInfoColor != ''">
+                and r.prod_Info_color = #{query.prodInfoColor}
+            </if>
+            <if test="query.prodInfoWeight != null and query.prodInfoWeight != ''">
+                and r.prod_Info_weight = #{query.prodInfoWeight}
+            </if>
+            <if test="query.prodInfoMaterial != null and query.prodInfoMaterial != ''">
+                and r.prod_Info_material = #{query.prodInfoMaterial}
+            </if>
+            <if test="query.prodInfoPower != null and query.prodInfoPower != ''">
+                and r.prod_Info_power = #{query.prodInfoPower}
+            </if>
+            <if test="query.prodInfoVoltage != null and query.prodInfoVoltage != ''">
+                and r.prod_Info_voltage = #{query.prodInfoVoltage}
+            </if>
+            <if test="query.prodInfoCapacity != null and query.prodInfoCapacity != ''">
+                and r.prod_Info_capacity = #{query.prodInfoCapacity}
+            </if>
+        </where>
+        order by r.created_time desc
+    </select>
+
+    <select id="selectExportInfo" resultType="com.cnpc.shop.standardcommodity.vo.CnpcMdmProductExcelVO">
+        select
+        ROW_NUMBER() OVER (ORDER BY r.created_time desc) AS sort,
+        r.prod_info_goods_type as material_class, r.mdm_cat_code, r.mdm_cat_name, r.prod_info_name, r.prod_info_brand,
+        r.prod_info_model, r.prod_Info_specifications, r.prod_Info_unit, r.prod_Info_packing_size, r.prod_Info_color,
+        r.prod_Info_weight, r.prod_Info_material, r.prod_Info_power, r.prod_Info_voltage, r.prod_Info_capacity,
+        r.prod_info_other_requirements, r.prod_info_description, r.base_price as standard_price, r.enterprise_audit_remark as prod_remark,
+        r.alpha_code as mdg_sku, r.purchase_record as purchase_record_code, a.evaluation_batch_code, a.evaluation_batch_name, r.whether_market_generality, r.whether_violate_tender_ban
+        from
+        tb_operation_batch ob inner join tb_operation_audit a on ob.batch_code = evaluation_batch_code and ob.del_flag = 0
+        inner join tb_needs_request r on a.needs_request_id = r.id and r.del_flag = 0
+        <where>
+            a.del_flag = 0 and ob.state = '2'
+            <if test="query.ids != null and query.ids.size() > 0">
+                and r.id in
+                <foreach collection="query.ids" item="item" index="index" open="(" close=")" separator=",">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="query.evaluationBatchCode != null and query.evaluationBatchCode != ''">
+                and a.evaluation_batch_code = #{query.evaluationBatchCode}
+            </if>
+            <if test="query.deptId != null and query.deptId != ''">
+                and r.dept_id = #{query.deptId}
+            </if>
+            <if test="query.prodInfoName != null and query.prodInfoName != ''">
+                and r.prod_info_name = #{query.prodInfoName}
+            </if>
+            <if test="query.prodInfoBrand != null and query.prodInfoBrand != ''">
+                and r.prod_info_brand = #{query.prodInfoBrand}
+            </if>
+            <if test="query.prodInfoOtherRequirements != null and query.prodInfoOtherRequirements != ''">
+                and r.prod_info_other_requirements = #{query.prodInfoOtherRequirements}
+            </if>
+
+            <if test="query.referenceGoodsPlatform != null and query.referenceGoodsPlatform != ''">
+                and r.reference_goods_platform = #{query.referenceGoodsPlatform}
+            </if>
+            <if test="query.reporterSubmitDateStart != null and query.reporterSubmitDateEnd != ''">
+                and r.reporter_submit_date between #{query.reporterSubmitDateStart} and #{query.reporterSubmitDateEnd}
+            </if>
+            <if test="query.createUserDeptName != null and query.createUserDeptName != ''">
+                and r.create_user_dept_name = #{query.createUserDeptName}
+            </if>
+            <if test="query.submitState != null and query.submitState != ''">
+                and r.submit_state = #{query.submitState}
+            </if>
+            <if test="query.purchaseRecord != null and query.purchaseRecord != ''">
+                and r.purchase_record = #{query.purchaseRecord}
+            </if>
+            <if test="query.thirdPartyProductBrand != null and query.thirdPartyProductBrand != ''">
+                and r.third_party_product_brand = #{query.thirdPartyProductBrand}
+            </if>
+            <if test="query.prodInfoGoodsType != null and query.prodInfoGoodsType != ''">
+                and r.prod_info_goods_type = #{query.prodInfoGoodsType}
+            </if>
+            <if test="query.prodInfoGoodsTypeCode != null and query.prodInfoGoodsTypeCode != ''">
+                and r.prod_info_goods_type_code = #{query.prodInfoGoodsTypeCode}
+            </if>
+            <if test="query.prodInfoGoodsTypeName != null and query.prodInfoGoodsTypeName != ''">
+                and r.prod_info_goods_type_name = #{query.prodInfoGoodsTypeName}
+            </if>
+            <if test="query.prodInfoBarCode != null and query.prodInfoBarCode != ''">
+                and r.prod_info_bar_code = #{query.prodInfoBarCode}
+            </if>
+            <if test="query.prodInfoModel != null and query.prodInfoModel != ''">
+                and r.prod_info_model = #{query.prodInfoModel}
+            </if>
+            <if test="query.prodInfoSpecifications != null and query.prodInfoSpecifications != ''">
+                and r.prod_info_specifications = #{query.prodInfoSpecifications}
+            </if>
+            <if test="query.prodInfoUnit != null and query.prodInfoUnit != ''">
+                and r.prod_info_unit = #{query.prodInfoUnit}
+            </if>
+            <if test="query.prodInfoPackingSize != null and query.prodInfoPackingSize != ''">
+                and r.prod_info_packing_size = #{query.prodInfoPackingSize}
+            </if>
+            <if test="query.prodInfoColor != null and query.prodInfoColor != ''">
+                and r.prod_Info_color = #{query.prodInfoColor}
+            </if>
+            <if test="query.prodInfoWeight != null and query.prodInfoWeight != ''">
+                and r.prod_Info_weight = #{query.prodInfoWeight}
+            </if>
+            <if test="query.prodInfoMaterial != null and query.prodInfoMaterial != ''">
+                and r.prod_Info_material = #{query.prodInfoMaterial}
+            </if>
+            <if test="query.prodInfoPower != null and query.prodInfoPower != ''">
+                and r.prod_Info_power = #{query.prodInfoPower}
+            </if>
+            <if test="query.prodInfoVoltage != null and query.prodInfoVoltage != ''">
+                and r.prod_Info_voltage = #{query.prodInfoVoltage}
+            </if>
+            <if test="query.prodInfoCapacity != null and query.prodInfoCapacity != ''">
+                and r.prod_Info_capacity = #{query.prodInfoCapacity}
+            </if>
+        </where>
+        order by r.created_time desc
+    </select>
+
+    <select id="selectAnnouncementProductList"
+            resultType="com.cnpc.shop.standardcommodity.entity.NeedsRequest">
+        SELECT
+        request.prod_info_name,
+        request.prod_info_brand,
+        request.prod_info_model,
+        request.prod_Info_specifications,
+        request.prod_Info_unit,
+        request.prod_Info_color,
+        request.prod_Info_packing_size,
+        request.purchase_record,
+        request.mdg_cat_code,
+        request.mdg_cat_name,
+        request.mdg_category_attributive_json,
+        CASE
+        submission_type
+        WHEN '1' THEN
+        ( SELECT CONCAT( 'https://item.jd.com/', ware_id, '.html' ) FROM tb_needs_request_third_product WHERE id = needs_request_third_product_id ) ELSE reference_goods_link
+        END AS referenceGoodsLink
+        FROM
+        tb_needs_request request
+        INNER JOIN tb_operation_audit audit ON request.id = audit.needs_request_id
+        AND audit.del_flag = 0
+        AND request.del_flag = 0
+        <where>
+            request.submit_state in ("53", "54")
+            and ( SELECT COUNT( 0 ) FROM tb_needs_request_merge t2 WHERE t2.del_flag = 0 AND request.id = t2.merged_need_request_id ) = 0
+            <if test="query.ids != null and query.ids.size() > 0">
+                and request.id in
+                <foreach collection="query.ids" item="item" index="index" open="(" close=")" separator=",">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="query.evaluationBatchCode != null and query.evaluationBatchCode != ''">
+                and audit.evaluation_batch_code = #{query.evaluationBatchCode}
+            </if>
+            <if test="query.deptId != null and query.deptId != ''">
+                and request.dept_id = #{query.deptId}
+            </if>
+            <if test="null != query.mdgCodes and query.mdgCodes != ''">
+                AND request.mdg_cat_code IN
+                <foreach collection="query.mdgCodes.split(',')" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="query.prodInfoName != null and query.prodInfoName != ''">
+                and request.prod_info_name = #{query.prodInfoName}
+            </if>
+            <if test="query.prodInfoBrand != null and query.prodInfoBrand != ''">
+                and request.prod_info_brand = #{query.prodInfoBrand}
+            </if>
+            <if test="query.prodInfoOtherRequirements != null and query.prodInfoOtherRequirements != ''">
+                and request.prod_info_other_requirements = #{query.prodInfoOtherRequirements}
+            </if>
+            <if test="query.referenceGoodsPlatform != null and query.referenceGoodsPlatform != ''">
+                and request.reference_goods_platform = #{query.referenceGoodsPlatform}
+            </if>
+            <if test="query.reporterSubmitDateStart != null and query.reporterSubmitDateEnd != ''">
+                and request.reporter_submit_date between #{query.reporterSubmitDateStart} and #{query.reporterSubmitDateEnd}
+            </if>
+            <if test="query.createUserDeptName != null and query.createUserDeptName != ''">
+                and request.create_user_dept_name = #{query.createUserDeptName}
+            </if>
+            <if test="query.submitState != null and query.submitState != ''">
+                and request.submit_state = #{query.submitState}
+            </if>
+            <if test="query.purchaseRecord != null and query.purchaseRecord != ''">
+                and request.purchase_record = #{query.purchaseRecord}
+            </if>
+            <if test="query.thirdPartyProductBrand != null and query.thirdPartyProductBrand != ''">
+                and request.third_party_product_brand = #{query.thirdPartyProductBrand}
+            </if>
+            <if test="query.prodInfoGoodsType != null and query.prodInfoGoodsType != ''">
+                and request.prod_info_goods_type = #{query.prodInfoGoodsType}
+            </if>
+
+            <if test="query.prodInfoGoodsTypeCode != null and query.prodInfoGoodsTypeCode != ''">
+                and request.prod_info_goods_type_code = #{query.prodInfoGoodsTypeCode}
+            </if>
+            <if test="query.prodInfoGoodsTypeName != null and query.prodInfoGoodsTypeName != ''">
+                and request.prod_info_goods_type_name = #{query.prodInfoGoodsTypeName}
+            </if>
+            <if test="query.prodInfoBarCode != null and query.prodInfoBarCode != ''">
+                and request.prod_info_bar_code = #{query.prodInfoBarCode}
+            </if>
+            <if test="query.prodInfoModel != null and query.prodInfoModel != ''">
+                and request.prod_info_model = #{query.prodInfoModel}
+            </if>
+            <if test="query.prodInfoSpecifications != null and query.prodInfoSpecifications != ''">
+                and request.prod_info_specifications = #{query.prodInfoSpecifications}
+            </if>
+            <if test="query.prodInfoUnit != null and query.prodInfoUnit != ''">
+                and request.prod_info_unit = #{query.prodInfoUnit}
+            </if>
+            <if test="query.prodInfoPackingSize != null and query.prodInfoPackingSize != ''">
+                and request.prod_info_packing_size = #{query.prodInfoPackingSize}
+            </if>
+            <if test="query.prodInfoColor != null and query.prodInfoColor != ''">
+                and request.prod_Info_color = #{query.prodInfoColor}
+            </if>
+            <if test="query.prodInfoWeight != null and query.prodInfoWeight != ''">
+                and request.prod_Info_weight = #{query.prodInfoWeight}
+            </if>
+            <if test="query.prodInfoMaterial != null and query.prodInfoMaterial != ''">
+                and request.prod_Info_material = #{query.prodInfoMaterial}
+            </if>
+            <if test="query.prodInfoPower != null and query.prodInfoPower != ''">
+                and request.prod_Info_power = #{query.prodInfoPower}
+            </if>
+            <if test="query.prodInfoVoltage != null and query.prodInfoVoltage != ''">
+                and request.prod_Info_voltage = #{query.prodInfoVoltage}
+            </if>
+            <if test="query.prodInfoCapacity != null and query.prodInfoCapacity != ''">
+                and request.prod_Info_capacity = #{query.prodInfoCapacity}
+            </if>
+        </where>
+        order by request.created_time desc
+    </select>
+    <select id="selectNotConfirmedProductList"
+            resultType="com.cnpc.shop.standardcommodity.entity.NeedsRequest">
+        SELECT
+        request.prod_info_name,
+        request.prod_info_brand,
+        request.prod_info_model,
+        request.prod_Info_specifications,
+        request.prod_Info_unit,
+        request.prod_Info_color,
+        request.prod_Info_packing_size,
+        request.purchase_record,
+        request.mdg_cat_code,
+        request.mdg_cat_name,
+        request.mdg_category_attributive_json,
+        CASE
+        submission_type
+        WHEN '1' THEN
+        ( SELECT CONCAT( 'https://item.jd.com/', ware_id, '.html' ) FROM tb_needs_request_third_product WHERE id = needs_request_third_product_id ) ELSE reference_goods_link
+        END AS referenceGoodsLink
+        FROM
+        tb_needs_request request
+        INNER JOIN tb_operation_audit audit ON request.id = audit.needs_request_id
+        AND audit.del_flag = 0
+        AND request.del_flag = 0
+        <where>
+            ( SELECT COUNT( 0 ) FROM tb_needs_request_merge t2 WHERE t2.del_flag = 0 AND request.id = t2.merged_need_request_id ) = 0
+            and request.mdg_category_attributive_json LIKE CONCAT('%',#{query.mdgCategoryAttributiveJson},'%')
+            <if test="query.eqStatuses != null and query.eqStatuses.size() > 0">
+                and request.submit_state in
+                <foreach collection="query.eqStatuses" item="item" index="index" open="(" close=")" separator=",">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="query.requestIds != null and query.requestIds.size() > 0">
+                and request.id in
+                <foreach collection="query.requestIds" item="item" index="index" open="(" close=")" separator=",">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="query.evaluationBatchCode != null and query.evaluationBatchCode != ''">
+                and audit.evaluation_batch_code = #{query.evaluationBatchCode}
+            </if>
+            <if test="query.deptId != null and query.deptId != ''">
+                and request.dept_id = #{query.deptId}
+            </if>
+            <if test="query.undertakerId != null and query.undertakerId != ''">
+                and audit.undertaker_id = #{query.undertakerId}
+            </if>
+            <if test="null != query.mdgCodes and query.mdgCodes != ''">
+                AND request.mdg_cat_code IN
+                <foreach collection="query.mdgCodes.split(',')" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="query.prodInfoName != null and query.prodInfoName != ''">
+                and request.prod_info_name = #{query.prodInfoName}
+            </if>
+            <if test="query.prodInfoBrand != null and query.prodInfoBrand != ''">
+                and request.prod_info_brand = #{query.prodInfoBrand}
+            </if>
+            <if test="query.prodInfoOtherRequirements != null and query.prodInfoOtherRequirements != ''">
+                and request.prod_info_other_requirements = #{query.prodInfoOtherRequirements}
+            </if>
+
+            <if test="query.referenceGoodsPlatform != null and query.referenceGoodsPlatform != ''">
+                and request.reference_goods_platform = #{query.referenceGoodsPlatform}
+            </if>
+            <if test="query.reporterSubmitDateStart != null and query.reporterSubmitDateEnd != ''">
+                and request.reporter_submit_date between #{query.reporterSubmitDateStart} and #{query.reporterSubmitDateEnd}
+            </if>
+            <if test="query.createUserDeptName != null and query.createUserDeptName != ''">
+                and request.create_user_dept_name = #{query.createUserDeptName}
+            </if>
+            <if test="query.auditState != null and query.auditState != ''">
+                and request.submit_state = #{query.auditState}
+            </if>
+            <if test="query.purchaseRecord != null and query.purchaseRecord != ''">
+                and request.purchase_record = #{query.purchaseRecord}
+            </if>
+            <if test="query.thirdPartyProductBrand != null and query.thirdPartyProductBrand != ''">
+                and request.third_party_product_brand = #{query.thirdPartyProductBrand}
+            </if>
+            <if test="query.prodInfoGoodsType != null and query.prodInfoGoodsType != ''">
+                and request.prod_info_goods_type = #{query.prodInfoGoodsType}
+            </if>
+
+            <if test="query.prodInfoGoodsTypeCode != null and query.prodInfoGoodsTypeCode != ''">
+                and request.prod_info_goods_type_code = #{query.prodInfoGoodsTypeCode}
+            </if>
+            <if test="query.prodInfoGoodsTypeName != null and query.prodInfoGoodsTypeName != ''">
+                and request.prod_info_goods_type_name = #{query.prodInfoGoodsTypeName}
+            </if>
+            <if test="query.prodInfoBarCode != null and query.prodInfoBarCode != ''">
+                and request.prod_info_bar_code = #{query.prodInfoBarCode}
+            </if>
+            <if test="query.prodInfoModel != null and query.prodInfoModel != ''">
+                and request.prod_info_model = #{query.prodInfoModel}
+            </if>
+            <if test="query.prodInfoSpecifications != null and query.prodInfoSpecifications != ''">
+                and request.prod_info_specifications = #{query.prodInfoSpecifications}
+            </if>
+            <if test="query.prodInfoUnit != null and query.prodInfoUnit != ''">
+                and request.prod_info_unit = #{query.prodInfoUnit}
+            </if>
+            <if test="query.prodInfoPackingSize != null and query.prodInfoPackingSize != ''">
+                and request.prod_info_packing_size = #{query.prodInfoPackingSize}
+            </if>
+            <if test="query.prodInfoColor != null and query.prodInfoColor != ''">
+                and request.prod_Info_color = #{query.prodInfoColor}
+            </if>
+            <if test="query.prodInfoWeight != null and query.prodInfoWeight != ''">
+                and request.prod_Info_weight = #{query.prodInfoWeight}
+            </if>
+            <if test="query.prodInfoMaterial != null and query.prodInfoMaterial != ''">
+                and request.prod_Info_material = #{query.prodInfoMaterial}
+            </if>
+            <if test="query.prodInfoPower != null and query.prodInfoPower != ''">
+                and request.prod_Info_power = #{query.prodInfoPower}
+            </if>
+            <if test="query.prodInfoVoltage != null and query.prodInfoVoltage != ''">
+                and request.prod_Info_voltage = #{query.prodInfoVoltage}
+            </if>
+            <if test="query.prodInfoCapacity != null and query.prodInfoCapacity != ''">
+                and request.prod_Info_capacity = #{query.prodInfoCapacity}
+            </if>
+        </where>
+        order by request.created_time desc
+    </select>
+
+
+    <select id="getNeedsRequestAdminPreLevelPage" resultType="com.cnpc.shop.standardcommodity.vo.needsrequest.NeedsRequestListVO">
+        SELECT
+        req.*,record.audit_status as recordAuditState,
+        record.audit_time as undertaker_time,record.audit_remark as operation_audit_remark,record.auditor_full_name as undertaker_full_name,
+        record.dept_id as recordAuditDeptId,record.audit_user_role_name as recordAuditUserRoleName,record.auditor as recordAuditor,
+        CASE submission_type
+        WHEN '1' THEN
+        (select CONCAT('https://item.jd.com/',ware_id,'.html') from tb_needs_request_third_product where id = needs_request_third_product_id)
+        ELSE
+        reference_goods_link
+        END as link,
+        (SELECT count(0) FROM tb_needs_request_merge t2 WHERE t2.del_flag= 0 and  req.id = t2.main_need_request_id and merge_level=#{query.mergeLevel}) as mergeNumber
+        FROM tb_needs_request req
+        LEFT JOIN tb_process_audit_record record ON record.id =
+        ( SELECT record_in.id FROM tb_process_audit_record record_in WHERE record_in.business_id = req.id ORDER BY
+        record_in.audit_time DESC LIMIT 1 )
+        WHERE
+        req.del_flag = 0
+        <include refid="queryParam"/>
+        <if test="query.whetherEnterprisePreReview != null and query.whetherEnterprisePreReview != ''">
+            and req.whether_enterprise_pre_review = #{query.whetherEnterprisePreReview}
+        </if>
+        <if test="query.enterprisePreReviewState != null and query.enterprisePreReviewState != ''">
+            and req.enterprise_pre_review_state = #{query.enterprisePreReviewState}
+        </if>
+        <if test="query.enterprisePreReviewUserName != null and query.enterprisePreReviewUserName != ''">
+            and req.enterprise_pre_review_user_name = #{query.enterprisePreReviewUserName}
+        </if>
+        <if test="query.enterprisePreReviewPendingDeptId!=null and query.enterprisePreReviewPendingDeptId !=''">
+            and req.enterprise_pre_review_pending_dept_id = #{query.enterprisePreReviewPendingDeptId}
+        </if>
+        ORDER BY req.enterprise_pre_review_time desc,req.purchase_record desc
+    </select>
+
+    <select id="getNeedsRequestLevelPage" resultType="com.cnpc.shop.standardcommodity.vo.needsrequest.NeedsRequestListVO">
+        SELECT
+        req.*,
+        record.audit_time as undertaker_time,record.audit_remark as operation_audit_remark,record.auditor_full_name as undertaker_full_name,
+        record.dept_id as recordAuditDeptId,record.audit_user_role_name as recordAuditUserRoleName,record.auditor as recordAuditor,
+        a.regulations_review_time,
+        CASE submission_type
+        WHEN '1' THEN
+        (select CONCAT('https://item.jd.com/',ware_id,'.html') from tb_needs_request_third_product where id = needs_request_third_product_id)
+        ELSE
+        reference_goods_link
+        END as link,
+        (SELECT count(0) FROM tb_needs_request_merge t2 WHERE t2.del_flag= 0 and  req.id = t2.main_need_request_id and merge_level=#{query.mergeLevel}) as mergeNumber
+        FROM
+        tb_operation_audit a
+        LEFT JOIN tb_needs_request req ON a.needs_request_id = req.id AND req.del_flag = 0
+        LEFT JOIN tb_process_audit_record record ON record.id =
+        ( SELECT record_in.id FROM tb_process_audit_record record_in WHERE record_in.business_id = req.id ORDER BY
+        record_in.audit_time DESC LIMIT 1 )
+        WHERE
+        a.del_flag = 0 AND req.id IS NOT NULL
+        <include refid="queryParam"/>
+        <if test="query.whetherRegulationsReview != null and query.whetherRegulationsReview != ''">
+            and a.whether_regulations_review = #{query.whetherRegulationsReview}
+        </if>
+        <if test="query.regulationsReviewState != null and query.regulationsReviewState != ''">
+            and a.regulations_review_state = #{query.regulationsReviewState}
+        </if>
+        <if test="query.regulationsReviewUserName != null and query.regulationsReviewUserName != ''">
+            and a.regulations_review_user_name = #{query.regulationsReviewUserName}
+        </if>
+        <if test="query.regulationsLevels!=null and query.regulationsLevels.size() > 0">
+            and a.regulations_review_level in
+            <foreach collection="query.regulationsLevels" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        ORDER BY a.regulations_review_time desc,req.purchase_record desc
+    </select>
+
+    <sql id="pageTypePre1Join">
+        <if test='"1" == query.pageType'>
+            inner join (SELECT business_id FROM (
+            SELECT
+            record.business_id,
+            record.audit_time,
+            record.audit_status,
+            ROW_NUMBER() OVER (
+            PARTITION BY record.business_id
+            ORDER BY record.audit_time DESC
+            ) AS rn
+            FROM
+            tb_process_audit_record record
+            where record.del_flag = 0
+            <if test="query.recordAuditor != null and query.recordAuditor != ''">
+                AND record.auditor = #{query.recordAuditor}
+            </if>
+            <if test="query.recordAuditStatus != null and query.recordAuditStatus != ''">
+                AND record.audit_status = #{query.recordAuditStatus}
+            </if>
+            <if test="query.recordAuditStatuses != null and query.recordAuditStatuses.size()>0">
+                and record.audit_status in
+                <foreach collection="query.recordAuditStatuses" index="index" item="item" separator=","
+                         open="(" close=")">
+                    #{item}
+                </foreach>
+            </if>
+            ) AS subquery
+            WHERE rn = 1
+            ORDER BY audit_time DESC
+            ) attrtmp on attrtmp.business_id = req.id
+        </if>
+    </sql>
+
+    <select id="getOperationAuditPreLevelPage" resultType="com.cnpc.shop.standardcommodity.vo.needsrequest.NeedsRequestListVO">
+        SELECT
+        req.*,record.audit_status as recordAuditState,
+        record.audit_time as undertaker_time,record.audit_remark as operation_audit_remark,record.auditor_full_name as undertaker_full_name,
+        record.dept_id as recordAuditDeptId,record.audit_user_role_name as recordAuditUserRoleName,record.auditor as recordAuditor,
+        record.category_review_team_name,
+        a.regulations_review_time,
+        CASE submission_type
+        WHEN '1' THEN
+        (select CONCAT('https://item.jd.com/',ware_id,'.html') from tb_needs_request_third_product where id = needs_request_third_product_id)
+        ELSE
+        reference_goods_link
+        END as link,
+        (SELECT count(0) FROM tb_needs_request_merge t2 WHERE t2.del_flag= 0 and  req.id = t2.main_need_request_id and merge_level=#{query.mergeLevel}) as mergeNumber
+        FROM
+        tb_operation_audit a
+        INNER JOIN tb_needs_request req ON a.needs_request_id = req.id AND req.del_flag = 0
+        <include refid="pageTypePre1Join"/>
+        LEFT JOIN tb_process_audit_record record ON record.id =
+        ( SELECT record_in.id FROM tb_process_audit_record record_in
+        WHERE record_in.business_id = req.id
+        ORDER BY record_in.audit_time DESC LIMIT 1 )
+        <!-- 条件性添加INNER JOIN -->
+        <if test="query.processStartTime != null and query.processEndTime != null and query.auditStatus != null and query.auditStatus != ''">
+            INNER JOIN (
+            SELECT DISTINCT record2.business_id
+            FROM tb_process_audit_record record2
+            WHERE record2.audit_time &gt;= #{query.processStartTime}
+            AND record2.audit_time &lt;= #{query.processEndTime}
+            AND record2.audit_status = #{query.auditStatus}
+            ) t22 ON t22.business_id = req.id
+        </if>
+        WHERE
+        a.del_flag = 0 AND a.regulations_review_state = '2'
+        <include refid="queryParam"/>
+        <if test="query.whetherUndertakerPreReview != null and query.whetherUndertakerPreReview != ''">
+            and a.whether_undertaker_pre_review = #{query.whetherUndertakerPreReview}
+        </if>
+        <if test="query.mdgTopCodes!=null and query.mdgTopCodes.size() > 0">
+            and req.mdg_cat_code_top in
+            <foreach collection="query.mdgTopCodes" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="query.undertakerPreReviewState != null and query.undertakerPreReviewState != ''">
+            and a.undertaker_pre_review_state = #{query.undertakerPreReviewState}
+        </if>
+        <if test="query.undertakerPreReviewStates!=null and query.undertakerPreReviewStates.size() > 0">
+            and a.undertaker_pre_review_state in
+            <foreach collection="query.undertakerPreReviewStates" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="query.undertakerPreReviewUserName != null and query.undertakerPreReviewUserName != ''">
+            and a.undertaker_pre_review_user_name = #{query.undertakerPreReviewUserName}
+        </if>
+        <if test="query.undertakerPreReviewLevels!=null and query.undertakerPreReviewLevels.size() > 0">
+            and a.undertaker_pre_review_level in
+            <foreach collection="query.undertakerPreReviewLevels" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test='query.queryAlreadyPassedFlag != null and query.queryAlreadyPassedFlag == "1"'>
+            AND ((a.undertaker_pre_review_time &gt;= '2026-04-17 00:00:00' AND a.undertaker_pre_review_level = 2)
+            OR (a.undertaker_pre_review_time &lt; '2026-04-17 00:00:00' AND a.undertaker_pre_review_level = 3))
+        </if>
+        ORDER BY a.undertaker_pre_review_time desc,a.needs_request_id desc
+    </select>
+
+    <sql id="queryParam">
+        <if test='query.queryMerge != null and query.queryMerge == "1" and query.mergeLevel != null and query.mergeLevel != "" '>
+            and NOT EXISTS ( SELECT 1 FROM tb_needs_request_merge t2 WHERE t2.del_flag= 0 and  req.id = t2.merged_need_request_id and merge_level=#{query.mergeLevel})
+        </if>
+        <if test="query.purchaseRecord != null and query.purchaseRecord != ''">
+            and req.purchase_record = #{query.purchaseRecord}
+        </if>
+        <if test="query.deptIds != null">
+            and req.dept_id in
+            <foreach collection="query.deptIds" item="item" index="index" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+        </if>
+        <if test="null != query.mdgCodes and query.mdgCodes != ''">
+            AND req.mdg_cat_code IN
+            <foreach collection="query.mdgCodes.split(',')" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="query.deptId != null and query.deptId != ''">
+            and req.dept_id = #{query.deptId}
+        </if>
+        <if test="query.reporterSubmitDateStart != null and query.reporterSubmitDateEnd != null">
+            and req.reporter_submit_date between #{query.reporterSubmitDateStart} and #{query.reporterSubmitDateEnd}
+        </if>
+        <if test="query.status != null and query.status != ''">
+            and req.submit_state = #{query.status}
+        </if>
+        <if test="query.eqStatuses != null and query.eqStatuses.size() > 0">
+            and req.submit_state in
+            <foreach collection="query.eqStatuses" item="item" index="index" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+        </if>
+        <if test="query.ids!=null and query.ids.size() > 0">
+            and req.id in
+            <foreach collection="query.ids" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="query.requestIds!=null and query.requestIds.size() > 0">
+            and req.id in
+            <foreach collection="query.requestIds" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="query.thirdPartyProductBrand != null and query.thirdPartyProductBrand != ''">
+            and req.third_party_product_brand LIKE CONCAT('%',#{query.thirdPartyProductBrand},'%')
+        </if>
+        <if test="query.thirdPartyProductSource != null and query.thirdPartyProductSource != ''">
+            and req.third_party_product_source = #{query.thirdPartyProductSource}
+        </if>
+        <if test="query.referenceGoodsPlatform != null and query.referenceGoodsPlatform != ''">
+            and req.reference_goods_platform = #{query.referenceGoodsPlatform}
+        </if>
+        <if test="query.prodInfoGoodsType != null and query.prodInfoGoodsType != ''">
+            and req.prod_info_goods_type = #{query.prodInfoGoodsType}
+        </if>
+        <if test="query.prodInfoGoodsTypeCode != null and query.prodInfoGoodsTypeCode != ''">
+            and req.prod_info_goods_type_code = #{query.prodInfoGoodsTypeCode}
+        </if>
+        <if test="query.prodInfoGoodsTypeName != null and query.prodInfoGoodsTypeName != ''">
+            and req.prod_info_goods_type_name = #{query.prodInfoGoodsTypeName}
+        </if>
+        <if test="query.prodInfoBarCode != null and query.prodInfoBarCode != ''">
+            and req.prod_info_bar_code LIKE CONCAT('%',#{query.prodInfoBarCode},'%')
+        </if>
+        <if test="query.prodInfoName != null and query.prodInfoName != ''">
+            and req.prod_info_name LIKE CONCAT('%',#{query.prodInfoName},'%')
+        </if>
+        <if test="query.prodInfoBrand != null and query.prodInfoBrand != ''">
+            and req.prod_info_brand LIKE CONCAT('%',#{query.prodInfoBrand},'%')
+        </if>
+        <if test="query.prodInfoModel != null and query.prodInfoModel != ''">
+            and req.prod_info_model LIKE CONCAT('%',#{query.prodInfoModel},'%')
+        </if>
+        <if test="query.prodInfoSpecifications != null and query.prodInfoSpecifications != ''">
+            and req.prod_info_specifications LIKE CONCAT('%',#{query.prodInfoSpecifications},'%')
+        </if>
+        <if test="query.prodInfoUnit != null and query.prodInfoUnit != ''">
+            and req.prod_info_unit = #{query.prodInfoUnit}
+        </if>
+        <if test="query.prodInfoPackingSize != null and query.prodInfoPackingSize != ''">
+            and req.prod_info_packing_size LIKE CONCAT('%',#{query.prodInfoPackingSize},'%')
+        </if>
+        <if test="query.prodInfoColor != null and query.prodInfoColor != ''">
+            and req.prod_Info_color LIKE CONCAT('%',#{query.prodInfoColor},'%')
+        </if>
+        <if test="query.prodInfoWeight != null and query.prodInfoWeight != ''">
+            and req.prod_Info_weight LIKE CONCAT('%',#{query.prodInfoWeight},'%')
+        </if>
+        <if test="query.prodInfoMaterial != null and query.prodInfoMaterial != ''">
+            and req.prod_Info_material LIKE CONCAT('%',#{query.prodInfoMaterial},'%')
+        </if>
+        <if test="query.prodInfoPower != null and query.prodInfoPower != ''">
+            and req.prod_Info_power LIKE CONCAT('%',#{query.prodInfoPower},'%')
+        </if>
+        <if test="query.prodInfoVoltage != null and query.prodInfoVoltage != ''">
+            and req.prod_Info_voltage LIKE CONCAT('%',#{query.prodInfoVoltage},'%')
+        </if>
+        <if test="query.prodInfoCapacity != null and query.prodInfoCapacity != ''">
+            and req.prod_Info_capacity LIKE CONCAT('%',#{query.prodInfoCapacity},'%')
+        </if>
+        <if test="query.prodInfoOtherRequirements != null and query.prodInfoOtherRequirements != ''">
+            and req.prod_info_other_requirements LIKE CONCAT('%',#{query.prodInfoOtherRequirements},'%')
+        </if>
+    </sql>
+
+
+
+
+
+
+
+
+
+
+    <update id="updateBatchMdgAttrJson">
+        <foreach collection="list" item="item" separator=";">
+            UPDATE tb_needs_request
+            SET mdg_category_attributive_json = #{item.mdgCategoryAttributiveJson}
+            WHERE id = #{item.id}
+        </foreach>
+    </update>
+
+    <select id="getNeedsRequestAllPage"
+            resultType="com.cnpc.shop.standardcommodity.vo.needsrequest.NeedsRequestListVO">
+        SELECT
+        req.*,record.audit_status as recordAuditState,
+        record.audit_time as undertaker_time,record.audit_remark as operation_audit_remark,record.auditor_full_name as undertaker_full_name,
+        a.evaluation_batch_name, a.evaluation_batch_code, a.evaluation_in_batch_no, a.evaluation_state, a.evaluation_remark, a.evaluation_user_id,
+        a.evaluation_user_name, a.evaluation_user_full_name, a.operation_remark,a.undertaker_pre_review_level,a.undertaker_pre_review_state,
+        CASE submission_type
+        WHEN '1' THEN
+        (select CONCAT('https://item.jd.com/',ware_id,'.html') from tb_needs_request_third_product where id = needs_request_third_product_id)
+        ELSE
+        reference_goods_link
+        END as link,
+        (SELECT count(0) FROM tb_needs_request_merge t2 WHERE t2.del_flag= 0 and  req.id = t2.main_need_request_id) as mergeNumber
+        FROM
+        tb_needs_request req
+        LEFT JOIN tb_operation_audit a ON a.needs_request_id = req.id AND a.del_flag = 0
+        LEFT JOIN tb_process_audit_record record ON record.id =
+        ( SELECT record_in.id FROM tb_process_audit_record record_in WHERE record_in.business_id = req.id ORDER BY
+        record_in.audit_time DESC LIMIT 1 )
+        WHERE
+        req.del_flag = 0
+        and NOT EXISTS ( SELECT 1 FROM tb_needs_request_merge t2 WHERE t2.del_flag= 0 and  req.id = t2.merged_need_request_id)
+        <if test="query.purchaseRecord != null and query.purchaseRecord != ''">
+            and req.purchase_record = #{query.purchaseRecord}
+        </if>
+        <if test="query.eqStatuses != null and query.eqStatuses.size() > 0">
+            and req.submit_state in
+            <foreach collection="query.eqStatuses" item="item" index="index" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+        </if>
+        <if test="query.eqRecordAuditStates != null and query.eqRecordAuditStates.size() > 0">
+            and record.audit_status in
+            <foreach collection="query.eqRecordAuditStates" item="item" index="index" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+        </if>
+        <if test="query.requestIds!=null and query.requestIds.size() > 0">
+            and req.id in
+            <foreach collection="query.requestIds" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="query.deptIdList!=null and query.deptIdList.size() > 0">
+            and req.dept_id in
+            <foreach collection="query.deptIdList" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="query.mdgTopCatCodes!=null and query.mdgTopCatCodes.size() > 0">
+            and req.mdg_cat_code_top in
+            <foreach collection="query.mdgTopCatCodes" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="null != query.mdgCodes and query.mdgCodes.size() > 0">
+            AND req.mdg_cat_code IN
+            <foreach collection="query.mdgCodes" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="query.prodInfoName != null and query.prodInfoName != ''">
+            and req.prod_info_name LIKE CONCAT('%',#{query.prodInfoName},'%')
+        </if>
+        <if test="query.prodInfoBrand != null and query.prodInfoBrand != ''">
+            and req.prod_info_brand LIKE CONCAT('%',#{query.prodInfoBrand},'%')
+        </if>
+        <if test="query.prodInfoModel != null and query.prodInfoModel != ''">
+            and req.prod_info_model LIKE CONCAT('%',#{query.prodInfoModel},'%')
+        </if>
+        <if test="query.prodInfoSpecifications != null and query.prodInfoSpecifications != ''">
+            and req.prod_info_specifications LIKE CONCAT('%',#{query.prodInfoSpecifications},'%')
+        </if>
+        <if test="query.evaluationBatchCode != null and query.evaluationBatchCode != ''">
+            and a.evaluation_batch_code = #{query.evaluationBatchCode}
+        </if>
+        <if test="null != query.evaluationBatchCodeList and query.evaluationBatchCodeList.size() > 0">
+            AND a.evaluation_batch_code IN
+            <foreach collection="query.evaluationBatchCodeList" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="null != query.equipmentApprovedList and query.equipmentApprovedList.size() > 0">
+            AND a.equipment_approved IN
+            <foreach collection="query.equipmentApprovedList" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="query.evaluationBatchName != null and query.evaluationBatchName != ''">
+            and a.evaluation_batch_name = #{query.evaluationBatchName}
+        </if>
+        <if test="null != query.evaluationStateList and query.evaluationStateList.size() > 0">
+            AND a.evaluation_state IN
+            <foreach collection="query.evaluationStateList" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="query.regulationsReviewState != null and query.regulationsReviewState != ''">
+            and a.regulations_review_state = #{query.regulationsReviewState}
+        </if>
+        <if test="query.undertakerPreReviewState != null and query.undertakerPreReviewState != ''">
+            and a.undertaker_pre_review_state = #{query.undertakerPreReviewState}
+        </if>
+        <if test="query.undertakerPreReviewLevel != null and query.undertakerPreReviewLevel != ''">
+            and a.undertaker_pre_review_level = #{query.undertakerPreReviewLevel}
+        </if>
+        ORDER BY req.id asc
+    </select>
+    <select id="getReviewedPreliminaryReview"
+            resultType="com.cnpc.shop.standardcommodity.vo.ReviewProductionSingleVO">
+        SELECT
+            team.id as teamId,
+            team.team_name as teamName,
+            count(0) as count
+        FROM
+            tb_needs_request req
+                INNER JOIN tb_operation_audit a on req.id = a.needs_request_id and a.del_flag = 0 and a.undertaker_pre_id is not null
+                INNER JOIN tb_category_review_team_mdg_cat mdgc ON mdgc.del_flag = 0 AND req.mdg_cat_code_top = mdgc.cat_code
+                INNER JOIN tb_category_review_team team on mdgc.review_team_id = team.id and team.del_flag = 0
+        WHERE  submit_state in ('15','21','22','23','26','27','28','41','43','44','45','51','52','53','54','55','56','57','16','17','15_2','15_11')
+        <if test="teamIdList != null and teamIdList.size() > 0">
+            AND team.id IN
+            <foreach collection="teamIdList" item="teamId" open="(" separator="," close=")">
+                #{teamId}
+            </foreach>
+        </if>
+        group by team.id,team.team_name
+        order by  team.id;
+    </select>
+    <select id="getReviewedReEvaluation"
+            resultType="com.cnpc.shop.standardcommodity.vo.ReviewProductionSingleVO">
+        SELECT
+            team.id as teamId,
+            team.team_name as teamName,
+            count(0) as count
+        FROM
+            tb_needs_request req
+                INNER JOIN tb_operation_audit a on req.id = a.needs_request_id and a.del_flag = 0 and  a.undertaker_pre_id is not null
+                INNER JOIN tb_category_review_team_mdg_cat mdgc ON mdgc.del_flag = 0 AND req.mdg_cat_code_top = mdgc.cat_code
+                INNER JOIN tb_category_review_team team on mdgc.review_team_id = team.id and team.del_flag = 0
+        WHERE  submit_state in ('21','22','23','26','27','28','41','43','44','45','51','52','53','54','55','56','57','15_2','15_11')  or (submit_state in ('15') and a.undertaker_pre_review_level = 3)
+        <if test="teamIdList != null and teamIdList.size() > 0">
+            AND team.id IN
+            <foreach collection="teamIdList" item="teamId" open="(" separator="," close=")">
+                #{teamId}
+            </foreach>
+        </if>
+        group by team.id,team.team_name
+        order by  team.id;
+    </select>
+    <select id="getReviewedPendingReview"
+            resultType="com.cnpc.shop.standardcommodity.vo.ReviewProductionSingleVO">
+        SELECT
+            team.id as teamId,
+            team.team_name as teamName,
+            count(0) as count
+        FROM
+            tb_needs_request req
+                INNER JOIN tb_operation_audit a on req.id = a.needs_request_id and a.del_flag = 0 and a.undertaker_pre_id is not null
+                INNER JOIN tb_category_review_team_mdg_cat mdgc ON mdgc.del_flag = 0 AND req.mdg_cat_code_top = mdgc.cat_code
+                INNER JOIN tb_category_review_team team on mdgc.review_team_id = team.id and team.del_flag = 0
+        WHERE  submit_state in ('21','22','23','26','27','28','41','43','44','45','51','52','53','54','55','56','57','15_11')  or (submit_state in ('15') and a.undertaker_pre_review_state ='2' and a.undertaker_pre_review_level = 3)
+        <if test="teamIdList != null and teamIdList.size() > 0">
+            AND team.id IN
+            <foreach collection="teamIdList" item="teamId" open="(" separator="," close=")">
+                #{teamId}
+            </foreach>
+        </if>
+        group by team.id,team.team_name
+        order by  team.id;
+    </select>
+    <select id="getReviewedSpecialist"
+            resultType="com.cnpc.shop.standardcommodity.vo.ReviewProductionSingleVO">
+        SELECT
+            team.id as teamId,
+            team.team_name as teamName,
+            count(0) as count
+        FROM
+            tb_needs_request req
+                INNER JOIN tb_operation_audit a on req.id = a.needs_request_id and a.del_flag = 0 and a.undertaker_pre_review_state ='2' and a.undertaker_pre_id is not null
+                INNER JOIN tb_category_review_team_mdg_cat mdgc ON mdgc.del_flag = 0 AND req.mdg_cat_code_top = mdgc.cat_code
+                INNER JOIN tb_category_review_team team on mdgc.review_team_id = team.id and team.del_flag = 0
+        WHERE  submit_state in ('21','22','23','26','27','28','41','43','44','45','51','52','53','54','55','56','57')
+        <if test="teamIdList != null and teamIdList.size() > 0">
+            AND team.id IN
+            <foreach collection="teamIdList" item="teamId" open="(" separator="," close=")">
+                #{teamId}
+            </foreach>
+        </if>
+        group by team.id,team.team_name
+        order by  team.id;
+    </select>
+    <select id="getReviewedReCheck" resultType="com.cnpc.shop.standardcommodity.vo.ReviewProductionSingleVO">
+        SELECT
+            team.id as teamId,
+            team.team_name as teamName,
+            count(0) as count
+        FROM
+            tb_needs_request req
+                INNER JOIN tb_operation_audit a on req.id = a.needs_request_id and a.del_flag = 0 and a.undertaker_pre_id is not null
+                INNER JOIN tb_category_review_team_mdg_cat mdgc ON mdgc.del_flag = 0 AND req.mdg_cat_code_top = mdgc.cat_code
+                INNER JOIN tb_category_review_team team on mdgc.review_team_id = team.id and team.del_flag = 0
+        WHERE  submit_state in ('26','27','28','41','43','44','45','51','52','53','54','55','56','57')
+        <if test="teamIdList != null and teamIdList.size() > 0">
+            AND team.id IN
+            <foreach collection="teamIdList" item="teamId" open="(" separator="," close=")">
+                #{teamId}
+            </foreach>
+        </if>
+        group by team.id,team.team_name
+        order by  team.id;
+    </select>
+    <select id="getReviewedGroupLeadUnit"
+            resultType="com.cnpc.shop.standardcommodity.vo.ReviewProductionSingleVO">
+        SELECT
+            team.id as teamId,
+            team.team_name as teamName,
+            count(0) as count
+        FROM
+            tb_needs_request req
+                INNER JOIN tb_operation_audit a on req.id = a.needs_request_id and a.del_flag = 0 and a.undertaker_pre_id is not null
+                INNER JOIN tb_category_review_team_mdg_cat mdgc ON mdgc.del_flag = 0 AND req.mdg_cat_code_top = mdgc.cat_code
+                INNER JOIN tb_category_review_team team on mdgc.review_team_id = team.id and team.del_flag = 0
+        WHERE  submit_state in ('41','43','44','45','51','52','53','54','55','56','57')
+        <if test="teamIdList != null and teamIdList.size() > 0">
+            AND team.id IN
+            <foreach collection="teamIdList" item="teamId" open="(" separator="," close=")">
+                #{teamId}
+            </foreach>
+        </if>
+        group by team.id,team.team_name
+        order by  team.id;
+
+
+    </select>
+    <select id="getUnreviewedPreliminaryReview"
+            resultType="com.cnpc.shop.standardcommodity.vo.ReviewProductionSingleVO">
+        SELECT
+            team.id as teamId,
+            team.team_name as teamName,
+            count(0) as count
+        FROM
+            tb_needs_request req
+                INNER JOIN tb_operation_audit a on req.id = a.needs_request_id and a.del_flag = 0 and a.regulations_review_state = 2
+                INNER JOIN tb_category_review_team_mdg_cat mdgc ON mdgc.del_flag = 0 AND req.mdg_cat_code_top = mdgc.cat_code
+                INNER JOIN tb_category_review_team team on mdgc.review_team_id = team.id and team.del_flag = 0
+        WHERE  submit_state in ('11')
+        <if test="teamIdList != null and teamIdList.size() > 0">
+            AND team.id IN
+            <foreach collection="teamIdList" item="teamId" open="(" separator="," close=")">
+                #{teamId}
+            </foreach>
+        </if>
+        group by team.id,team.team_name
+        order by  team.id;
+    </select>
+    <select id="getUnreviewedReEvaluation"
+            resultType="com.cnpc.shop.standardcommodity.vo.ReviewProductionSingleVO">
+        SELECT
+            team.id as teamId,
+            team.team_name as teamName,
+            count(0) as count
+        FROM
+            tb_needs_request req
+                INNER JOIN tb_operation_audit a on req.id = a.needs_request_id and a.del_flag = 0 and a.undertaker_pre_review_state ='1' and a.undertaker_pre_review_level = 2
+                INNER JOIN tb_category_review_team_mdg_cat mdgc ON mdgc.del_flag = 0 AND req.mdg_cat_code_top = mdgc.cat_code
+                INNER JOIN tb_category_review_team team on mdgc.review_team_id = team.id and team.del_flag = 0
+        WHERE submit_state in ('15')
+        <if test="teamIdList != null and teamIdList.size() > 0">
+            AND team.id IN
+            <foreach collection="teamIdList" item="teamId" open="(" separator="," close=")">
+                #{teamId}
+            </foreach>
+        </if>
+        group by team.id,team.team_name
+        order by  team.id;
+    </select>
+    <select id="getUnreviewedPendingReview"
+            resultType="com.cnpc.shop.standardcommodity.vo.ReviewProductionSingleVO">
+        SELECT
+            team.id as teamId,
+            team.team_name as teamName,
+            count(0) as count
+        FROM
+            tb_needs_request req
+                INNER JOIN tb_operation_audit a on req.id = a.needs_request_id and a.del_flag = 0 and a.undertaker_pre_review_state ='1' and a.undertaker_pre_review_level = 3
+                INNER JOIN tb_category_review_team_mdg_cat mdgc ON mdgc.del_flag = 0 AND req.mdg_cat_code_top = mdgc.cat_code
+                INNER JOIN tb_category_review_team team on mdgc.review_team_id = team.id and team.del_flag = 0
+        WHERE submit_state in ('15')
+        <if test="teamIdList != null and teamIdList.size() > 0">
+            AND team.id IN
+            <foreach collection="teamIdList" item="teamId" open="(" separator="," close=")">
+                #{teamId}
+            </foreach>
+        </if>
+        group by team.id,team.team_name
+        order by  team.id;
+    </select>
+    <select id="getUnreviewedSpecialist"
+            resultType="com.cnpc.shop.standardcommodity.vo.ReviewProductionSingleVO">
+        SELECT
+            team.id as teamId,
+            team.team_name as teamName,
+            count(0) as count
+        FROM
+            tb_needs_request req
+                INNER JOIN tb_operation_audit a on req.id = a.needs_request_id and a.del_flag = 0 and a.undertaker_pre_review_state ='2'
+                INNER JOIN tb_category_review_team_mdg_cat mdgc ON mdgc.del_flag = 0 AND req.mdg_cat_code_top = mdgc.cat_code
+                INNER JOIN tb_category_review_team team on mdgc.review_team_id = team.id and team.del_flag = 0
+        WHERE submit_state in ('15')
+        <if test="teamIdList != null and teamIdList.size() > 0">
+            AND team.id IN
+            <foreach collection="teamIdList" item="teamId" open="(" separator="," close=")">
+                #{teamId}
+            </foreach>
+        </if>
+        group by team.id,team.team_name
+        order by  team.id;
+    </select>
+    <select id="getUnreviewedReCheck" resultType="com.cnpc.shop.standardcommodity.vo.ReviewProductionSingleVO">
+        SELECT
+            team.id as teamId,
+            team.team_name as teamName,
+            count(0) as count
+        FROM
+            tb_needs_request req
+                INNER JOIN tb_operation_audit a on req.id = a.needs_request_id and a.del_flag = 0 and a.undertaker_pre_id is not null
+                INNER JOIN tb_category_review_team_mdg_cat mdgc ON mdgc.del_flag = 0 AND req.mdg_cat_code_top = mdgc.cat_code
+                INNER JOIN tb_category_review_team team on mdgc.review_team_id = team.id and team.del_flag = 0
+        WHERE  submit_state in ('21')
+        <if test="teamIdList != null and teamIdList.size() > 0">
+            AND team.id IN
+            <foreach collection="teamIdList" item="teamId" open="(" separator="," close=")">
+                #{teamId}
+            </foreach>
+        </if>
+        group by team.id,team.team_name
+        order by  team.id;
+    </select>
+    <select id="getUnreviewedGroupLeadUnit"
+            resultType="com.cnpc.shop.standardcommodity.vo.ReviewProductionSingleVO">
+        SELECT
+            team.id as teamId,
+            team.team_name as teamName,
+            count(0) as count
+        FROM
+            tb_needs_request req
+                INNER JOIN tb_operation_audit a on req.id = a.needs_request_id and a.del_flag = 0 and a.undertaker_pre_id is not null
+                INNER JOIN tb_category_review_team_mdg_cat mdgc ON mdgc.del_flag = 0 AND req.mdg_cat_code_top = mdgc.cat_code
+                INNER JOIN tb_category_review_team team on mdgc.review_team_id = team.id and team.del_flag = 0
+        WHERE  submit_state in ('26')
+        <if test="teamIdList != null and teamIdList.size() > 0">
+            AND team.id IN
+            <foreach collection="teamIdList" item="teamId" open="(" separator="," close=")">
+                #{teamId}
+            </foreach>
+        </if>
+        group by team.id,team.team_name
+        order by  team.id;
+    </select>
+    <select id="selectReviewRecord" resultType="com.cnpc.shop.standardcommodity.vo.EvaluationReviewRecordVO">
+        SELECT
+            er.*,
+            nr.id AS needsRequestId,
+            nr.purchase_record
+        FROM
+            `tb_evaluation_review_record` er
+                INNER JOIN tb_needs_request nr ON nr.del_flag = 0
+                AND er.del_flag = 0
+                AND er.need_request_id = nr.id
+        WHERE
+         er.member_type = '1'
+        <if test="query.evaluationBatchCode != null and query.evaluationBatchCode != ''">
+            AND er.evaluation_batch_code = #{query.evaluationBatchCode}
+        </if>
+        <if test="query.memberId != null and query.memberId != ''">
+            AND er.member_id = #{query.memberId}
+        </if>
+    </select>
+    <select id="selectArmedForcesReviewRecord"
+            resultType="com.cnpc.shop.standardcommodity.vo.EvaluationReviewRecordVO">
+        SELECT
+        er.*,
+        nr.id AS needsRequestId,
+        nr.purchase_record
+        FROM
+        `tb_evaluation_review_record` er
+        INNER JOIN tb_needs_request nr ON nr.del_flag = 0
+        AND er.del_flag = 0
+        AND er.need_request_id = nr.id
+        WHERE
+        er.member_type in('0','1')
+        <if test="query.evaluationBatchCode != null and query.evaluationBatchCode != ''">
+            AND er.evaluation_batch_code = #{query.evaluationBatchCode}
+        </if>
+        <if test="query.memberId != null and query.memberId != ''">
+            AND er.member_id = #{query.memberId}
+        </if>
+    </select>
+</mapper>

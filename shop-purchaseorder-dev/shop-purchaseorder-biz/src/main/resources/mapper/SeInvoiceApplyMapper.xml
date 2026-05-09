@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.purchaseorder.mapper.SeInvoiceApplyMapper">
+
+    <resultMap id="seInvoiceApplyMap" type="com.cnpc.shop.purchaseorder.entity.SeInvoiceApply">
+        <id property="id" column="id"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedTime" column="updated_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="revision" column="revision"/>
+        <result property="supplierCode" column="supplier_code"/>
+        <result property="supplierName" column="supplier_name"/>
+        <result property="supplierContact" column="supplier_contact"/>
+        <result property="supplierContactPhone" column="supplier_contact_phone"/>
+        <result property="applyInvoiceAmount" column="apply_invoice_amount"/>
+        <result property="createdByFullName" column="created_by_full_name"/>
+        <result property="updatedByFullName" column="updated_by_full_name"/>
+        <result property="invoicingName" column="invoicing_name"/>
+        <result property="invoicingApplyTime" column="invoicing_apply_time"/>
+        <result property="serialNumber" column="serial_number"/>
+        <result property="applyFlag" column="apply_flag"/>
+    </resultMap>
+    <select id="getSeInvoiceApplyPage" resultType="com.cnpc.shop.purchaseorder.entity.SeInvoiceApply">
+        select a.* ,
+        (select COALESCE(sum(invoice_money_num),0)  from tb_se_settlement_invoice_map imap where imap.del_flag = 0 and imap.invoice_apply_id=a.id) as invoiceAmountUsed
+        ,s.social_credit_code
+        from tb_se_invoice_apply a left join tb_supplier s on a.supplier_code = s.supplier_code and s.del_flag = 0
+        <where>
+            a.del_flag = 0
+            <if test="query.supplierCode != null and query.supplierCode !=''">
+                and a.supplier_code like concat('%',#{query.supplierCode})
+            </if>
+            <if test="query.invoicingName != null and query.invoicingName !=''">
+                and a.invoicing_name like concat('%',#{query.invoicingName})
+            </if>
+            <if test="query.applyFlag != null and query.applyFlag !=''">
+                and a.apply_flag = #{query.applyFlag}
+            </if>
+            <if test="query.serialNumber != null and query.serialNumber !=''">
+                and a.serial_number like concat('%',#{query.serialNumber})
+            </if>
+            <if test="query.invoicingApplyTimeStart != null and query.invoicingApplyTimeEnd !=null">
+                and a.invoicing_date between #{query.invoicingApplyTimeStart} and #{query.invoicingApplyTimeEnd}
+            </if>
+            <if test="query.createdTimeStart != null and query.createdTimeEnd !=null">
+                and a.created_time between #{query.createdTimeStart} and #{query.createdTimeEnd}
+            </if>
+        </where>
+        order by a.id desc
+    </select>
+
+    <select id="selectMaxInvoiceCodeNum" resultType="java.lang.Integer">
+        SELECT MAX(CAST(SUBSTRING(serial_number, LOCATE(#{invoicingCodePre}, serial_number) + 10) AS UNSIGNED)) AS max_serial_number
+        FROM tb_se_invoice_apply
+        where serial_number LIKE concat( #{invoicingCodePre}, '%' )  AND del_flag = 0
+    </select>
+</mapper>

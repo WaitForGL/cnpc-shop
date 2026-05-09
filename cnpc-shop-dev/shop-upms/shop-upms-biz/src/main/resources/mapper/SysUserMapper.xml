@@ -1,0 +1,1032 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cnpc.shop.admin.mapper.SysUserMapper">
+	<!-- 通用查询映射结果 -->
+	<resultMap id="baseResultMap" type="com.cnpc.shop.admin.api.vo.UserVO">
+		<id column="user_id" property="userId"/>
+		<result column="username" property="username"/>
+		<result column="usernumber" property="usernumber"/>
+		<result column="fullname" property="fullname"/>
+		<result column="sign_avatar" property="signAvatar"/>
+		<result column="password" property="password"/>
+		<result column="salt" property="salt"/>
+		<result column="phone" property="phone"/>
+		<result column="avatar" property="avatar"/>
+		<result column="wx_openid" property="wxOpenid"/>
+		<result column="qq_openid" property="qqOpenid"/>
+		<result column="ucreate_time" property="createTime"/>
+		<result column="uupdate_time" property="updateTime"/>
+		<result column="lock_flag" property="lockFlag"/>
+		<result column="udel_flag" property="delFlag"/>
+		<result column="dept_id" property="deptId"/>
+		<result column="tenant_id" property="tenantId"/>
+		<result column="dept_name" property="deptName"/>
+		<result column="is_leader" property="isLeader"/>
+		<result column="dept_leader" property="deptLeader"/>
+		<result column="post_code" property="postCode"/>
+		<result column="post_name" property="postName"/>
+		<result column="email" property="email"/>
+		<result column="gender" property="gender"/>
+		<result column="tel_phone" property="telPhone"/>
+		<result column="id_number" property="idNumber"/>
+		<result column="room_number" property="roomNumber"/>
+		<result column="joined_date" property="joinedDate"/>
+		<collection property="roleList" ofType="com.cnpc.shop.admin.api.entity.SysRole"
+					select="com.cnpc.shop.admin.mapper.SysRoleMapper.listRolesByUserId" column="user_id">
+		</collection>
+		<collection property="postList" ofType="com.cnpc.shop.admin.api.entity.SysPost"
+					select="com.cnpc.shop.admin.mapper.SysUserPostMapper.listPostsByUserId" column="user_id">
+		</collection>
+	</resultMap>
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="AppraiseUserInfoVOResultMap" type="com.cnpc.shop.admin.api.vo.AppraiseUserInfoVO">
+		<id column="user_id" property="userId"/>
+		<result column="username" property="username"/>
+		<result column="usernumber" property="usernumber"/>
+		<result column="fullname" property="fullname"/>
+		<result column="sign_avatar" property="signAvatar"/>
+		<result column="password" property="password"/>
+		<result column="salt" property="salt"/>
+		<result column="phone" property="phone"/>
+		<result column="avatar" property="avatar"/>
+		<result column="wx_openid" property="wxOpenid"/>
+		<result column="qq_openid" property="qqOpenid"/>
+		<result column="ucreate_time" property="createTime"/>
+		<result column="uupdate_time" property="updateTime"/>
+		<result column="lock_flag" property="lockFlag"/>
+		<result column="udel_flag" property="delFlag"/>
+		<result column="dept_id" property="deptId"/>
+		<result column="tenant_id" property="tenantId"/>
+		<result column="dept_name" property="deptName"/>
+		<result column="is_leader" property="isLeader"/>
+		<result column="dept_leader" property="deptLeader"/>
+		<result column="post_code" property="postCode"/>
+		<result column="post_name" property="postName"/>
+		<result column="email" property="email"/>
+		<result column="gender" property="gender"/>
+		<result column="tel_phone" property="telPhone"/>
+		<result column="id_number" property="idNumber"/>
+		<result column="room_number" property="roomNumber"/>
+		<result column="id" property="id"/>
+		<collection property="roleList" ofType="com.cnpc.shop.admin.api.entity.SysRole"
+					select="com.cnpc.shop.admin.mapper.SysRoleMapper.listRolesByUserId" column="user_id">
+		</collection>
+		<collection property="postList" ofType="com.cnpc.shop.admin.api.entity.SysPost"
+					select="com.cnpc.shop.admin.mapper.SysUserPostMapper.listPostsByUserId" column="user_id">
+		</collection>
+	</resultMap>
+
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="SuperviseUserInfoVOResultMap" type="com.cnpc.shop.admin.api.vo.SuperviseUserInfoVO">
+		<id column="user_id" property="userId"/>
+		<result column="username" property="username"/>
+		<result column="usernumber" property="usernumber"/>
+		<result column="fullname" property="fullname"/>
+		<result column="sign_avatar" property="signAvatar"/>
+		<result column="password" property="password"/>
+		<result column="salt" property="salt"/>
+		<result column="phone" property="phone"/>
+		<result column="avatar" property="avatar"/>
+		<result column="wx_openid" property="wxOpenid"/>
+		<result column="qq_openid" property="qqOpenid"/>
+		<result column="ucreate_time" property="createTime"/>
+		<result column="uupdate_time" property="updateTime"/>
+		<result column="lock_flag" property="lockFlag"/>
+		<result column="udel_flag" property="delFlag"/>
+		<result column="dept_id" property="deptId"/>
+		<result column="tenant_id" property="tenantId"/>
+		<result column="dept_name" property="deptName"/>
+		<result column="is_leader" property="isLeader"/>
+		<result column="dept_leader" property="deptLeader"/>
+		<result column="post_code" property="postCode"/>
+		<result column="post_name" property="postName"/>
+		<result column="email" property="email"/>
+		<result column="gender" property="gender"/>
+		<result column="tel_phone" property="telPhone"/>
+		<result column="id_number" property="idNumber"/>
+		<result column="room_number" property="roomNumber"/>
+		<collection property="roleList" ofType="com.cnpc.shop.admin.api.entity.SysRole"
+					select="com.cnpc.shop.admin.mapper.SysRoleMapper.listRolesByUserId" column="user_id">
+		</collection>
+		<collection property="postList" ofType="com.cnpc.shop.admin.api.entity.SysPost"
+					select="com.cnpc.shop.admin.mapper.SysUserPostMapper.listPostsByUserId" column="user_id">
+		</collection>
+	</resultMap>
+
+	<!-- userVo结果集 -->
+	<resultMap id="userVoResultMap" type="com.cnpc.shop.admin.api.vo.UserVO">
+		<id column="user_id" property="userId"/>
+		<result column="username" property="username"/>
+		<result column="password" property="password"/>
+		<result column="fullname" property="fullname"/>
+		<result column="salt" property="salt"/>
+		<result column="phone" property="phone"/>
+		<result column="avatar" property="avatar"/>
+		<result column="wx_openid" property="wxOpenid"/>
+		<result column="qq_openid" property="qqOpenid"/>
+		<result column="ucreate_time" property="createTime"/>
+		<result column="uupdate_time" property="updateTime"/>
+		<result column="lock_flag" property="lockFlag"/>
+		<result column="udel_flag" property="delFlag"/>
+		<result column="dept_id" property="deptId"/>
+		<result column="tenant_id" property="tenantId"/>
+		<result column="dept_name" property="deptName"/>
+		<result column="dept_name" property="deptName"/>
+		<result column="post_code" property="postCode"/>
+		<result column="post_name" property="postName"/>
+		<result column="sign_avatar" property="signAvatar"/>
+		<collection property="roleList" ofType="com.cnpc.shop.admin.api.entity.SysRole">
+			<id column="role_id" property="roleId"/>
+			<result column="role_name" property="roleName"/>
+			<result column="role_code" property="roleCode"/>
+			<result column="role_desc" property="roleDesc"/>
+			<result column="rcreate_time" property="createTime"/>
+			<result column="rupdate_time" property="updateTime"/>
+		</collection>
+
+	</resultMap>
+
+	<resultMap id="userRolePost" type="com.cnpc.shop.admin.api.vo.UserRolePostVO">
+		<result column="user_id" property="userId"/>
+		<result column="role_ids" property="roleIds"/>
+		<result column="post_ids" property="postIds"/>
+	</resultMap>
+
+	<sql id="userRoleSql">
+		u.user_id,
+		u.username,
+		u.password,
+		u.salt,
+		u.phone,
+		u.avatar,
+		u.wx_openid,
+		u.qq_openid,
+		u.dept_id,
+		u.del_flag,
+		u.lock_flag,
+		u.tenant_id,
+		u.post_code,
+		u.post_name,
+		u.create_time  ucreate_time,
+		u.update_time  uupdate_time,
+		r.role_id,
+		r.role_name,
+		r.role_code,
+		r.role_desc,
+		r.create_time  rcreate_time,
+		r.update_time  rupdate_time
+	</sql>
+
+	<sql id="userRoleDeptSql">
+		u.user_id,
+		u.username,
+		u.password,
+		u.fullname,
+		u.salt,
+		u.phone,
+		u.avatar,
+		u.wx_openid,
+		u.qq_openid,
+		u.del_flag,
+		u.lock_flag,
+		u.tenant_id,
+		u.sign_avatar,
+		u.create_time  ucreate_time,
+		u.update_time  uupdate_time,
+		u.post_code,
+		u.post_name,
+		r.role_id,
+		r.role_name,
+		r.role_code,
+		r.role_desc,
+		r.create_time  rcreate_time,
+		r.update_time  rupdate_time,
+		d.name  dept_name,
+		d.dept_id
+    </sql>
+
+	<sql id="userAssetListSql">
+		u.user_id,
+		u.username,
+		u.fullname,
+		u.phone,
+		d.dept_id,
+		d.`name` deptName,
+		GROUP_Concat(r.role_name SEPARATOR',') as userRoleName
+	</sql>
+
+	<select id="listUserRolePost" resultMap="userRolePost">
+		SELECT
+			u.user_id,
+			GROUP_CONCAT( r.role_id ) role_ids,
+			GROUP_CONCAT( p.post_id ) post_ids
+		FROM
+			sys_user u
+				LEFT JOIN sys_user_role r ON r.user_id = u.user_id
+				LEFT JOIN sys_user_post p ON p.user_id = u.user_id
+		WHERE u.del_flag = '0'
+		<if test="deptIds != null">
+			<foreach collection="deptIds" index="index" item="item" separator=","
+					 open="and u.dept_id IN(" close=")">
+				#{item}
+			</foreach>
+		</if>
+		GROUP BY
+			u.user_id
+	</select>
+	<select id="getUserVoByDeptId" resultMap="userVoResultMap">
+		SELECT
+		<include refid="userRoleDeptSql"/>
+		FROM
+		sys_user  u
+		LEFT JOIN sys_user_role  ur ON ur.user_id = u.user_id
+		LEFT JOIN sys_role  r ON r.role_id = ur.role_id
+		LEFT JOIN sys_dept  d ON d.dept_id = u.dept_id
+		WHERE
+		u.del_flag = '0'
+		<if test="query.deptId != null and query.deptId !='' ">
+			and d.dept_id = #{query.deptId}
+		</if>
+		<if test="query.deptId != null and query.deptId !='' ">
+			and ( r.role_name like concat('%',#{query.deptId},'%') )
+		</if>
+	</select>
+
+
+	<select id="getUserAssetPage" resultType="com.cnpc.shop.admin.api.vo.UsersVO" parameterType="com.cnpc.shop.admin.api.query.UsersQuery">
+		SELECT
+		<include refid="userAssetListSql"/>
+		FROM
+		sys_user u
+		LEFT JOIN sys_user_role  ur ON ur.user_id = u.user_id
+		LEFT JOIN sys_role  r ON r.role_id = ur.role_id
+		LEFT JOIN sys_dept  d ON d.dept_id = u.dept_id
+		<where>
+
+		 	u.del_flag = '0'
+
+			<if test="query.username != null and query.username !='' ">
+				and ( u.username like concat('%',#{query.username},'%') )
+			</if>
+
+			<if test="query.fullname != null and query.fullname != ''">
+				and ( u.fullname like concat('%',#{query.fullname},'%') )
+			</if>
+
+			<if test="query.roleId!=null and query.roleId!=''">
+				and r.role_id in
+				<foreach collection="query.roleId.split(',')" item="item" open="(" separator="," close=")">
+					#{item}
+				</foreach>
+			</if>
+
+			<if test="query.deptId!=null and query.deptId!=''">
+				and d.dept_id in
+				<foreach collection="query.deptId.split(',')" item="item" open="(" separator="," close=")">
+					#{item}
+				</foreach>
+			</if>
+
+		</where>
+		GROUP BY
+		u.user_id,
+		u.username,
+		u.fullname,
+		u.phone,
+		d.dept_id,
+		d.`name`
+	</select>
+
+
+	<select id="getUserAssetInfo" resultType="com.cnpc.shop.admin.api.vo.UsersVO" parameterType="com.cnpc.shop.admin.api.query.UsersQuery">
+		SELECT
+		<include refid="userAssetListSql"/>
+		FROM
+		sys_user u
+		LEFT JOIN sys_user_role  ur ON ur.user_id = u.user_id
+		LEFT JOIN sys_role  r ON r.role_id = ur.role_id
+		LEFT JOIN sys_dept  d ON d.dept_id = u.dept_id
+		<where>
+
+			u.del_flag = '0'
+
+			<if test="query.username != null and query.username != ''">
+				AND u.username = #{query.username}
+			</if>
+
+			<if test="query.fullname != null and query.fullname != ''">
+				AND u.fullname = #{query.fullname}
+			</if>
+			<if test="query.userId != null and query.userId != ''">
+				AND u.user_id = #{query.userId}
+			</if>
+
+			<if test="query.roleId!=null and query.roleId!=''">
+				and r.role_id in
+				<foreach collection="query.roleId.split(',')" item="item" open="(" separator="," close=")">
+					#{item}
+				</foreach>
+			</if>
+
+			<if test="query.deptId!=null and query.deptId!=''">
+				and d.dept_id in
+				<foreach collection="query.deptId.split(',')" item="item" open="(" separator="," close=")">
+					#{item}
+				</foreach>
+			</if>
+
+		</where>
+		GROUP BY
+		u.user_id,
+		u.username,
+		u.fullname,
+		r.role_id,
+		u.phone,
+		d.dept_id,
+		d.`name`
+	</select>
+
+	<select id="getUserVoByUsername" resultMap="userVoResultMap">
+		SELECT
+			<include refid="userRoleSql"/>
+		FROM
+		sys_user  u
+		LEFT JOIN sys_user_role  ur ON ur.user_id = u.user_id
+		LEFT JOIN sys_role  r ON r.role_id = ur.role_id
+			WHERE u.username = #{username}
+	</select>
+
+	<select id="getUserVoById" resultMap="userVoResultMap">
+        SELECT
+	   		<include refid="userRoleDeptSql"/>
+        FROM
+            sys_user  u
+            LEFT JOIN sys_user_role  ur ON ur.user_id = u.user_id
+            LEFT JOIN sys_role  r ON r.role_id = ur.role_id
+            LEFT JOIN sys_dept  d ON d.dept_id = u.dept_id
+        WHERE
+           u.user_id = #{id}
+    </select>
+
+	<select id="getUserVosPage" resultMap="baseResultMap">
+		SELECT
+		u.created_by,
+		u.user_id,
+		u.username,
+		u.usernumber,
+		u.fullname,
+		u.sign_avatar,
+		u.password,
+		u.salt,
+		u.phone,
+		u.avatar,
+		u.wx_openid,
+		u.qq_openid,
+		u.dept_id,
+		u.create_time  ucreate_time,
+		u.update_time  uupdate_time,
+		u.del_flag,
+		u.lock_flag,
+		u.tenant_id,
+		u.is_leader,
+		u.post_code,
+		u.post_name,
+		u.dept_leader,
+		 d.name  dept_name,
+		 u.email,
+		u.gender,
+		u.tel_phone,
+		u.id_number,
+		u.room_number,
+		u.joined_date
+		FROM
+		sys_user  u
+		LEFT JOIN sys_dept  d ON d.dept_id = u.dept_id
+		<where>
+			u.del_flag = '0'
+			<if test="query.username != null and query.username != ''">
+				AND (u.username LIKE CONCAT('%',#{query.username},'%') OR u.fullname LIKE CONCAT('%',#{query.username},'%'))
+			</if>
+			<if test="query.fullName != null and query.fullName != ''">
+				AND u.fullname LIKE CONCAT('%',#{query.fullName},'%')
+			</if>
+			<if test="query.deptId != null and query.deptId != ''">
+				AND u.dept_id = #{query.deptId}
+			</if>
+		</where>
+		ORDER BY u.create_time DESC
+	</select>
+
+
+
+	<select id="appraiseUserpage" resultMap="AppraiseUserInfoVOResultMap">
+		SELECT
+		u.created_by,
+		u.user_id,
+		u.username,
+		u.usernumber,
+		u.fullname,
+		u.sign_avatar,
+		u.password,
+		u.salt,
+		u.phone,
+		u.avatar,
+		u.wx_openid,
+		u.qq_openid,
+		u.dept_id,
+		u.create_time  ucreate_time,
+		u.update_time  uupdate_time,
+		u.del_flag,
+		u.lock_flag,
+		u.tenant_id,
+		u.is_leader,
+		u.post_code,
+		u.post_name,
+		u.dept_leader,
+		d.name  dept_name,
+		u.email,
+		u.gender,
+		u.tel_phone,
+		u.id_number,
+		u.room_number,
+		ut.id,
+		ut.user_type
+		FROM
+		sys_user  u
+		LEFT JOIN cnpc_shop_appraise.tb_user_type ut ON u.user_id = ut.user_id AND ut.del_flag = 0
+		LEFT JOIN cnpc_shop.sys_dept d ON d.dept_id = u.dept_id AND d.del_flag = 0
+		<where>
+			u.del_flag = '0'
+			<if test="query.username != null and query.username != ''">
+				AND (u.username LIKE CONCAT('%',#{query.username},'%') OR u.fullname LIKE CONCAT('%',#{query.username},'%'))
+			</if>
+			<if test="query.deptId != null and query.deptId != ''">
+				AND u.dept_id = #{query.deptId}
+			</if>
+			<if test="query.fullname != null and query.fullname != ''">
+				AND u.fullname LIKE CONCAT('%',#{query.fullname},'%')
+			</if>
+			<if test="query.usernumber != null and query.usernumber != ''">
+				AND u.usernumber = #{query.usernumber}
+			</if>
+			<if test="query.userType != null">
+				AND ut.user_type = #{query.userType}
+			</if>
+		</where>
+		ORDER BY u.create_time DESC
+	</select>
+
+	<select id="superviseUserpage" resultMap="SuperviseUserInfoVOResultMap">
+		SELECT
+		DISTINCT
+		u.created_by,
+		u.user_id,
+		u.username,
+		u.usernumber,
+		u.fullname,
+		u.sign_avatar,
+		u.password,
+		u.salt,
+		u.phone,
+		u.avatar,
+		u.wx_openid,
+		u.qq_openid,
+		u.dept_id,
+		u.create_time  ucreate_time,
+		u.update_time  uupdate_time,
+		u.del_flag,
+		u.lock_flag,
+		u.tenant_id,
+		u.is_leader,
+		u.post_code,
+		u.post_name,
+		u.dept_leader,
+		d.name  dept_name,
+		u.email,
+		u.gender,
+		u.tel_phone,
+		u.id_number,
+		u.room_number
+		FROM
+		sys_user  u
+		LEFT JOIN cnpc_shop.sys_dept d ON d.dept_id = u.dept_id AND d.del_flag = 0
+		LEFT JOIN sys_user_role ur ON ur.user_id = u.user_id
+		LEFT JOIN  sys_role r  ON  r.role_id = ur.role_id AND r.del_flag = 0
+		<where>
+			u.del_flag = '0'
+			<if test="query.username != null and query.username != ''">
+				AND (u.username LIKE CONCAT('%',#{query.username},'%') OR u.fullname LIKE CONCAT('%',#{query.username},'%'))
+			</if>
+			<if test="query.deptId != null and query.deptId != ''">
+				AND u.dept_id = #{query.deptId}
+			</if>
+			<if test="query.fullname != null and query.fullname != ''">
+				AND u.fullname LIKE CONCAT('%',#{query.fullname},'%')
+			</if>
+			<if test="query.usernumber != null and query.usernumber != ''">
+				AND u.usernumber = #{query.usernumber}
+			</if>
+			AND r.role_code in ('SUPERVISE_ONE','SUPERVISE_TWO','SUPERVISE_THREE','SUPERVISE_TEMPORARY','SUPERVISE_TEMPORARY','SUPERVISE_ASSIST','SUPERVISE_SPECIAL')
+
+		</where>
+		ORDER BY u.create_time DESC
+	</select>
+
+
+	<select id="superviseUserList" resultMap="SuperviseUserInfoVOResultMap">
+		SELECT
+		DISTINCT
+		u.created_by,
+		u.user_id,
+		u.username,
+		u.usernumber,
+		u.fullname,
+		u.sign_avatar,
+		u.password,
+		u.salt,
+		u.phone,
+		u.avatar,
+		u.wx_openid,
+		u.qq_openid,
+		u.dept_id,
+		u.create_time  ucreate_time,
+		u.update_time  uupdate_time,
+		u.del_flag,
+		u.lock_flag,
+		u.tenant_id,
+		u.is_leader,
+		u.post_code,
+		u.post_name,
+		u.dept_leader,
+		d.name  dept_name,
+		u.email,
+		u.gender,
+		u.tel_phone,
+		u.id_number,
+		u.room_number
+		FROM
+		sys_user  u
+		LEFT JOIN sys_dept d ON d.dept_id = u.dept_id AND d.del_flag = 0
+		LEFT JOIN sys_user_role ur ON ur.user_id = u.user_id
+		LEFT JOIN  sys_role r  ON  r.role_id = ur.role_id AND r.del_flag = 0
+		<where>
+			u.del_flag = '0'
+			<if test="query.username != null and query.username != ''">
+				AND (u.username LIKE CONCAT('%',#{query.username},'%') OR u.fullname LIKE CONCAT('%',#{query.username},'%'))
+			</if>
+			<if test="query.deptId != null and query.deptId != ''">
+				AND u.dept_id = #{query.deptId}
+			</if>
+			<if test="query.fullname != null and query.fullname != ''">
+				AND u.fullname LIKE CONCAT('%',#{query.fullname},'%')
+			</if>
+			<if test="query.usernumber != null and query.usernumber != ''">
+				AND u.usernumber = #{query.usernumber}
+			</if>
+			<if test="query.deptIds != null">
+				<foreach collection="query.deptIds" index="index" item="item" separator=","
+						 open="and u.dept_id in (" close=")">
+					#{item}
+				</foreach>
+			</if>
+			AND r.role_code in ('SUPERVISE_ONE','SUPERVISE_TWO','SUPERVISE_THREE','SUPERVISE_TEMPORARY','SUPERVISE_TEMPORARY','SUPERVISE_ASSIST','SUPERVISE_SPECIAL')
+		</where>
+		ORDER BY u.create_time DESC
+	</select>
+
+	<select id="userListByRoleId" resultType="com.cnpc.shop.admin.api.entity.SysUser">
+        SELECT
+            b.username
+        FROM
+            sys_user_role a
+            LEFT JOIN sys_user b ON a.user_id = b.user_id
+        WHERE
+            a.role_id = #{roleId,jdbcType=BIGINT}
+	</select>
+
+	<select id="getUserListByRoleId" resultType="com.cnpc.shop.admin.api.entity.SysUser">
+        SELECT
+            b.*
+        FROM
+            sys_user_role a
+            LEFT JOIN sys_user b ON a.user_id = b.user_id
+        WHERE
+            a.role_id = #{roleId,jdbcType=BIGINT}
+	</select>
+
+	<select id="getUserListByPostId" resultType="com.cnpc.shop.admin.api.entity.SysUser">
+        SELECT
+            b.*
+        FROM
+            sys_user_post a
+            LEFT JOIN sys_user b ON a.user_id = b.user_id
+        WHERE
+            a.post_id = #{id}
+	</select>
+
+	<select id="getUserNames" resultType="com.cnpc.shop.admin.api.entity.SysUser">
+		SELECT
+		*
+		from `sys_user`
+		<where>
+			and del_flag = 0
+			<if test="username != '' and username != null ">
+				and find_in_set(username,#{username})
+			</if>
+			<if test="tenantId != '' and tenantId != null ">
+				and tenant_id =#{tenantId}
+			</if>
+		</where>
+	</select>
+
+	<select id="getUsersByName" resultType="com.cnpc.shop.admin.api.entity.SysUser">
+		SELECT
+		u.*,
+		d.`name` dept_name
+		FROM
+		sys_user u
+		LEFT JOIN sys_dept d ON u.dept_id = d.dept_id
+		<where>
+			and u.del_flag = 0
+			<if test="username != '' and username != null ">
+				and find_in_set(u.username,#{username})
+			</if>
+			<if test="tenantId != '' and tenantId != null ">
+				and u.tenant_id =#{tenantId}
+			</if>
+		</where>
+	</select>
+
+	<select id="getListByQuit" resultType="com.cnpc.shop.admin.api.entity.SysUser">
+		SELECT
+		t1.user_id,
+		t1.username,
+		t1.fullname,
+		t1.dept_id,
+		t1.phone,
+		t2.name as deptName,
+		GROUP_CONCAT(t4.role_name SEPARATOR',') as roleName
+		FROM sys_user t1
+		LEFT JOIN sys_dept t2 on t1.dept_id = t2.dept_id
+		LEFT JOIN sys_user_role t3 ON t1.user_id = t3.user_id
+		LEFT JOIN sys_role t4 on t3.role_id = t4.role_id
+		<where>
+			and t1.del_flag = #{sysUser.delFlag}
+			<if test="sysUser.tenantId != null and sysUser.tenantId != ''">
+				and t1.tenant_id = #{sysUser.tenantId}
+			</if>
+			<if test="sysUser.username != null and sysUser.username !=''">
+				and t1.username = #{sysUser.username}
+			</if>
+			<if test="sysUser.fullname != null and sysUser.fullname != ''">
+				and t1.fullname = #{sysUser.fullname}
+			</if>
+			<if test="sysUser.deptId != null and sysUser.deptId !=''">
+				and t1.dept_id = #{sysUser.deptId}
+			</if>
+			<if test="sysUser.roleId != null and sysUser.roleId !=''">
+				and t4.role_id = #{sysUser.roleId}
+			</if>
+		</where>
+		GROUP BY
+		t1.user_id,
+		t1.username,
+		t1.fullname,
+		t1.dept_id,
+		t1.phone,
+		t2.name
+	</select>
+
+	<update id="updateDelFlag">
+		update sys_user
+		set del_flag = #{delFlag}
+		where user_id = #{userId}
+	</update>
+
+	<select id="queryUserInfo" parameterType="com.cnpc.shop.admin.api.entity.SysUser" resultType="com.cnpc.shop.admin.api.entity.SysUser">
+		select
+		*
+		from sys_user
+		<where>
+			and del_flag = 0
+			<if test="username != null and username != ''">
+				and username = #{username}
+			</if>
+			<if test="phone != null and phone != ''">
+				and phone = #{phone}
+			</if>
+		</where>
+		limit 1
+	</select>
+
+	<select id="queryUserInfoByPostCode" parameterType="com.cnpc.shop.admin.api.entity.SysUser" resultType="com.cnpc.shop.admin.api.entity.SysUser">
+		select
+		*
+		from sys_user
+		<where>
+			<if test="postCode != null and postCode != ''">
+				and post_code = #{postCode}
+			</if>
+
+		</where>
+	</select>
+
+
+	<select id="queryUrls" resultType="com.cnpc.shop.admin.api.entity.SysUser">
+		SELECT
+		*
+		from `sys_user`
+		<where>
+			and del_flag = 0
+			<if test="names != '' and names != null ">
+				and find_in_set(username,#{names})
+			</if>
+			<if test="tenantId != '' and tenantId != null ">
+				and tenant_id =#{tenantId}
+			</if>
+		</where>
+	</select>
+
+	<select id="getNameByDeptIdAndRoleId" resultType="java.lang.String">
+		SELECT
+			t1.username
+		FROM sys_user t1
+		LEFT JOIN sys_user_role t2 ON t1.user_id = t2.user_id
+		WHERE t1.dept_id = #{deptId} and t2.role_id = #{roleId}
+	</select>
+
+	<select id="getUserNameByRoleId" resultType="java.lang.String">
+		SELECT
+			t1.username
+		FROM sys_user t1
+		LEFT JOIN sys_user_role t2 ON t1.user_id = t2.user_id
+		<where>
+			<foreach collection="depts" index="index" item="item" separator="," open="AND t1.dept_id IN (" close=")">
+				#{item}
+			</foreach>
+			and t2.role_id = #{roleId}
+		</where>
+	</select>
+
+	<select id="getDeptLeader" resultType="com.cnpc.shop.admin.api.entity.SysUser">
+		SELECT
+			*
+		FROM sys_user
+		<where>
+			and FIND_IN_SET(#{deptId}, dept_leader)
+			and is_leader = '1'
+		</where>
+	</select>
+    <select id="getUserRoleinfo" resultType="java.lang.String">
+		select su.username from sys_user su left join sys_user_role  sur on su.user_id=sur.user_id
+		<where>
+			<if test="userRoleQuery.deptType==2">
+				su.dept_id in(select dept_id from sys_dept where dept_type in( 1,#{userRoleQuery.deptType})) and sur.role_id=#{userRoleQuery.roleId}
+			</if>
+			<if test="userRoleQuery.deptType==4">
+				su.dept_id in(select dept_id from sys_dept where dept_type in( 3,#{userRoleQuery.deptType})) and sur.role_id=#{userRoleQuery.roleId}
+			</if>
+		</where>
+
+	</select>
+
+	<select id="getUserVosPageNoRole" resultMap="baseResultMap">
+		SELECT
+		u.created_by,
+		u.user_id,
+		u.username,
+		u.usernumber,
+		u.fullname,
+		u.sign_avatar,
+		u.password,
+		u.salt,
+		u.phone,
+		u.avatar,
+		u.wx_openid,
+		u.qq_openid,
+		u.dept_id,
+		u.create_time  ucreate_time,
+		u.update_time  uupdate_time,
+		u.del_flag,
+		u.lock_flag,
+		u.tenant_id,
+		u.is_leader,
+		u.post_code,
+		u.post_name,
+		u.dept_leader,
+		d.name  dept_name,
+		u.email,
+		u.gender,
+		u.tel_phone,
+		u.id_number,
+		u.room_number,
+		u.joined_date
+		FROM
+		sys_user  u
+		LEFT JOIN sys_dept  d ON d.dept_id = u.dept_id
+		<where>
+			u.del_flag = '0'
+			<if test="query.username != null and query.username != ''">
+				AND (u.username LIKE CONCAT('%',#{query.username},'%') or u.fullname LIKE CONCAT('%',#{query.username},'%'))
+			</if>
+			<if test="query.deptId != null and query.deptId != ''">
+				AND u.dept_id = #{query.deptId}
+			</if>
+		</where>
+		ORDER BY u.create_time DESC
+	</select>
+
+	<select id="getUserNamesByPost" resultType="java.lang.String">
+		SELECT
+			t1.username
+		FROM sys_user t1
+		LEFT JOIN sys_user_post t2 ON t1.user_id = t2.user_id
+		LEFT JOIN sys_post t3 ON t2.post_id = t3.id
+		<where>
+			AND t1.dept_id = #{deptId}
+			AND t3.post_code = #{postCode}
+		</where>
+	</select>
+
+	<select id="getUserNamesByDepts" resultType="java.lang.String">
+		SELECT
+			t1.username
+		FROM sys_user t1
+		LEFT JOIN sys_user_post t2 ON t1.user_id = t2.user_id
+		LEFT JOIN sys_post t3 ON t2.post_id = t3.id
+		<where>
+			<if test="postCode != null and postCode != ''">
+				AND t3.post_code = #{postCode}
+			</if>
+			<if test="deptIds != null">
+				<foreach collection="deptIds" index="index" item="item" separator=","
+						 open="and t1.dept_id in (" close=")">
+					#{item}
+				</foreach>
+			</if>
+		</where>
+	</select>
+    <select id="listUserByDeptIds" resultType="com.cnpc.shop.admin.api.entity.SysUser">
+		select * from sys_user
+		where del_flag = 0 and lock_flag = 0
+		<if test="query.tenantId != null">
+			and tenant_id = #{query.tenantId}
+		</if>
+		<if test="query.deptIdList != null">
+			<foreach collection="query.deptIdList" index="index" item="item" separator=","
+					 open="and dept_id in (" close=")">
+				#{item}
+			</foreach>
+		</if>
+	</select>
+	<select id="listUserByRoleCode" resultType="com.cnpc.shop.admin.api.entity.SysUser">
+		SELECT
+			*
+		FROM
+			sys_user t1
+				INNER JOIN (
+				    SELECT user_id FROM sys_user_role WHERE role_id IN ( SELECT role_id FROM sys_role WHERE role_code = #{roleCode} )
+				) t2 ON t1.tenant_id = #{tenantId}
+				AND t1.user_id = t2.user_id
+	</select>
+
+	<select id="selectUserListByRole" resultType="com.cnpc.shop.admin.api.entity.SysUser">
+		SELECT
+			*
+		FROM
+			sys_user t1
+				INNER JOIN (
+				    SELECT user_id FROM sys_user_role WHERE role_id IN ( SELECT role_id FROM sys_role WHERE role_code = #{role} )
+				) t2 ON t1.tenant_id = #{tenantId}
+				AND t1.user_id = t2.user_id
+		ORDER BY t1.create_time desc
+	</select>
+	<select id="getUsersWithRolePageOnRoleCodes" resultMap="baseResultMap">
+		SELECT
+		u.created_by,
+		u.user_id,
+		u.username,
+		u.usernumber,
+		u.fullname,
+		u.sign_avatar,
+		u.password,
+		u.salt,
+		u.phone,
+		u.avatar,
+		u.wx_openid,
+		u.qq_openid,
+		u.dept_id,
+		u.create_time  ucreate_time,
+		u.update_time  uupdate_time,
+		u.del_flag,
+		u.lock_flag,
+		u.tenant_id,
+		u.is_leader,
+		u.post_code,
+		u.post_name,
+		u.dept_leader,
+		d.name  dept_name,
+		u.email,
+		u.gender,
+		u.tel_phone,
+		u.id_number,
+		u.room_number,
+		u.joined_date
+		FROM
+		sys_user  u
+		LEFT JOIN sys_dept  d ON d.dept_id = u.dept_id
+		<where>
+			u.del_flag = '0' and
+			u.user_id in (SELECT
+			DISTINCT
+			ur.user_id
+			FROM
+			sys_role r INNER JOIN sys_user_role ur on r.role_id = ur.role_id AND r.del_flag = 0 where r.role_code in
+			<foreach collection="roleCodes" index="index" item="item" separator="," open="(" close=")">
+				#{item}
+			</foreach>
+			)
+			<if test="query.username != null and query.username != ''">
+				AND (u.username LIKE CONCAT('%',#{query.username},'%') OR u.fullname LIKE CONCAT('%',#{query.username},'%'))
+			</if>
+			<if test="query.fullName != null and query.fullName != ''">
+				AND u.fullname LIKE CONCAT('%',#{query.fullName},'%')
+			</if>
+			<if test="query.deptId != null and query.deptId != ''">
+				AND u.dept_id = #{query.deptId}
+			</if>
+		</where>
+		ORDER BY u.create_time DESC
+	</select>
+
+	<select id="getUsersOnRoleCodes" resultMap="baseResultMap">
+        SELECT u.created_by,u.user_id,u.username,u.usernumber,u.fullname,
+        u.sign_avatar,u.password,u.salt,u.phone,
+        u.avatar,u.wx_openid,u.qq_openid,u.dept_id,u.create_time ucreate_time,
+        u.update_time uupdate_time,u.del_flag,u.lock_flag,u.tenant_id,
+        u.is_leader,u.post_code,u.post_name,u.dept_leader,d.name dept_name,u.email,
+        u.gender,u.tel_phone,u.id_number,u.room_number,u.joined_date
+        FROM
+        sys_user u
+        LEFT JOIN sys_dept d ON d.dept_id = u.dept_id
+        <where>
+            u.del_flag = '0' and
+            u.user_id in (SELECT
+            DISTINCT
+            ur.user_id
+            FROM
+            sys_role r INNER JOIN sys_user_role ur on r.role_id = ur.role_id AND r.del_flag = 0 where r.role_code in
+            <foreach collection="roleCodes" index="index" item="item" separator="," open="(" close=")">
+                #{item}
+            </foreach>
+            )
+        </where>
+    </select>
+
+	<select id="getSalesmanList" resultType="com.cnpc.shop.admin.api.vo.UserVO">
+		SELECT
+			users.user_id,
+			users.username,
+			users.usernumber,
+			users.fullname,
+			users.tel_phone,
+			users.create_time
+		FROM
+			sys_user users
+			JOIN sys_dept d ON d.dept_id = users.dept_id
+			AND d.del_flag = 0
+			JOIN sys_user_role role ON users.user_id = role.user_id
+			AND users.del_flag = 0
+			JOIN sys_role srole ON srole.role_id = role.role_id
+			AND srole.del_flag = 0
+		<where>
+			srole.role_code = 'OPERATION_CLERK'
+			<if test="null != query.deptId and '' != query.deptId">
+				AND users.dept_id = #{query.deptId}
+			</if>
+			<if test="null != query.username and '' != query.username">
+				AND users.username LIKE CONCAT('%',#{query.username},'%')
+			</if>
+		</where>
+	</select>
+	<select id="getUserListByRolePage" resultType="com.cnpc.shop.admin.api.entity.SysUser">
+		SELECT su.*
+			FROM sys_role sr
+					 JOIN sys_user_role sur ON sr.role_id = sur.role_id
+					 JOIN sys_user su ON sur.user_id = su.user_id
+			WHERE sr.del_flag = '0'
+			  AND su.del_flag = '0'
+		<if test="null != query.roleCode and '' != query.roleCode">
+			AND sr.role_code = #{query.roleCode}
+		</if>
+		<if test="null != query.fullName and '' != query.fullName">
+			AND su.fullname LIKE CONCAT('%',#{query.fullName},'%')
+		</if>
+	</select>
+
+
+</mapper>

@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.standardcommodity.mapper.NeedsRequestPendingMdgRecordMapper">
+
+    <resultMap id="needsRequestPendingMdgRecordMap"
+               type="com.cnpc.shop.standardcommodity.entity.NeedsRequestPendingMdgRecord">
+        <id property="id" column="id"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedTime" column="updated_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="revision" column="revision"/>
+        <result property="topCatCode" column="top_cat_code"/>
+        <result property="topCatName" column="top_cat_name"/>
+        <result property="middleCatCode" column="middle_cat_code"/>
+        <result property="middleCatName" column="middle_cat_name"/>
+        <result property="subclassCatCode" column="subclass_cat_code"/>
+        <result property="subclassCatName" column="subclass_cat_name"/>
+        <result property="catCode" column="cat_code"/>
+        <result property="catName" column="cat_name"/>
+        <result property="attrCode" column="attr_code"/>
+        <result property="attrName" column="attr_name"/>
+        <result property="attrValue" column="attr_value"/>
+        <result property="attrValueDescriptionEn" column="attr_value_description_en"/>
+        <result property="attrValueDescriptionZh" column="attr_value_description_zh"/>
+        <result property="attrLevel" column="attr_level"/>
+        <result property="remark" column="remark"/>
+        <result property="needsRequestId" column="needs_request_id"/>
+        <result property="purchaseRecord" column="purchase_record"/>
+    </resultMap>
+    <delete id="physicalDelete">
+        DELETE FROM tb_needs_request_pending_mdg_record
+        WHERE needs_request_id IN
+        <foreach collection="needRequestIds" item="requestId" open="(" separator="," close=")">
+            #{requestId}
+        </foreach>
+    </delete>
+    <select id="getPage"
+            resultType="com.cnpc.shop.standardcommodity.vo.pendingmdgrecord.NeedsRequestPendingMdgRecordListVO">
+        select record.* from tb_needs_request_pending_mdg_record as record
+        <where>
+            <if test="query.createdBy != null and query.createdBy !=''">
+                record.created_by = #{query.createdBy}
+            </if>
+            <if test="query.topCatCode != null and query.topCatCode != ''">
+                AND record.top_cat_code = #{query.topCatCode}
+            </if>
+            <if test="query.topCatName != null and query.topCatName != ''">
+                AND record.top_cat_name LIKE CONCAT('%', #{query.topCatName} ,'%')
+            </if>
+            <if test="query.middleCatCode != null and query.middleCatCode != ''">
+                AND record.middle_cat_code = #{query.middleCatCode}
+            </if>
+            <if test="query.middleCatName != null and query.middleCatName != ''">
+                AND record.middle_cat_name LIKE CONCAT('%', #{query.middleCatName},'%')
+            </if>
+            <if test="query.subclassCatCode != null and query.subclassCatCode != ''">
+                AND record.subclass_cat_code = #{query.subclassCatCode}
+            </if>
+            <if test="query.subclassCatName != null and query.subclassCatName != ''">
+                AND record.subclass_cat_name LIKE CONCAT('%', #{query.subclassCatName},'%')
+            </if>
+            <if test="query.catCode != null and query.catCode != ''">
+                AND record.cat_code = #{query.catCode}
+            </if>
+            <if test="query.catName != null and query.catName != ''">
+                AND record.cat_name LIKE CONCAT('%', #{query.catName},'%')
+            </if>
+            <if test="query.attrCode != null and query.attrCode != ''">
+                AND record.attr_code = #{query.attrCode}
+            </if>
+            <if test="query.attrName != null and query.attrName != ''">
+                AND record.attr_name LIKE CONCAT('%', #{query.attrName},'%')
+            </if>
+            <if test="query.attrValue != null and query.attrValue != ''">
+                AND record.attr_value = #{query.attrValue}
+            </if>
+            <if test="query.attrValueDescriptionEn != null and query.attrValueDescriptionEn != ''">
+                AND record.attr_value_description_en = #{query.attrValueDescriptionEn}
+            </if>
+            <if test="query.attrValueDescriptionZh != null and query.attrValueDescriptionZh != ''">
+                AND record.attr_value_description_zh = #{query.attrValueDescriptionZh}
+            </if>
+            <if test="query.attrLevel != null">
+                AND record.attr_level = #{query.attrLevel}
+            </if>
+            <if test="query.remark != null and query.remark != ''">
+                AND record.remark = #{query.remark}
+            </if>
+            <if test="query.applyStatus != null and query.applyStatus != ''">
+                AND record.apply_status = #{query.applyStatus}
+            </if>
+            <if test="query.needsRequestId != null">
+                AND record.needs_request_id = #{query.needsRequestId}
+            </if>
+            <if test="query.purchaseRecord != null and query.purchaseRecord != ''">
+                AND record.purchase_record = #{query.purchaseRecord}
+            </if>
+        </where>
+        order by id desc
+    </select>
+
+    <select id="export" resultType="com.cnpc.shop.standardcommodity.vo.pendingmdgrecord.NeedsRequestPendingMdgRecordListVO">
+        select DISTINCT
+        record.`purchase_record`,
+        record.`top_cat_code`,
+        record.`top_cat_name`,
+        record.`middle_cat_code`,
+        record.`middle_cat_name`,
+        record.`subclass_cat_code`,
+        record.`subclass_cat_name`,
+        record.`cat_code`,
+        record.`cat_name`,
+        record.`attr_code`,
+        record.`attr_name`,
+        record.`attr_value_description_zh`,
+        record.`apply_status`,
+        record.`remark`
+        from tb_needs_request_pending_mdg_record as record
+        <where>
+            <if test="query.createdBy != null and query.createdBy !=''">
+                record.created_by = #{query.createdBy}
+            </if>
+            <if test="query.topCatCode != null and query.topCatCode != ''">
+                AND record.top_cat_code = #{query.topCatCode}
+            </if>
+            <if test="query.topCatName != null and query.topCatName != ''">
+                AND record.top_cat_name LIKE CONCAT('%', #{query.topCatName} ,'%')
+            </if>
+            <if test="query.middleCatCode != null and query.middleCatCode != ''">
+                AND record.middle_cat_code = #{query.middleCatCode}
+            </if>
+            <if test="query.middleCatName != null and query.middleCatName != ''">
+                AND record.middle_cat_name LIKE CONCAT('%', #{query.middleCatName},'%')
+            </if>
+            <if test="query.subclassCatCode != null and query.subclassCatCode != ''">
+                AND record.subclass_cat_code = #{query.subclassCatCode}
+            </if>
+            <if test="query.subclassCatName != null and query.subclassCatName != ''">
+                AND record.subclass_cat_name LIKE CONCAT('%', #{query.subclassCatName},'%')
+            </if>
+            <if test="query.catCode != null and query.catCode != ''">
+                AND record.cat_code = #{query.catCode}
+            </if>
+            <if test="query.catName != null and query.catName != ''">
+                AND record.cat_name LIKE CONCAT('%', #{query.catName},'%')
+            </if>
+            <if test="query.attrCode != null and query.attrCode != ''">
+                AND record.attr_code = #{query.attrCode}
+            </if>
+            <if test="query.attrName != null and query.attrName != ''">
+                AND record.attr_name LIKE CONCAT('%', #{query.attrName},'%')
+            </if>
+            <if test="query.attrValue != null and query.attrValue != ''">
+                AND record.attr_value = #{query.attrValue}
+            </if>
+            <if test="query.attrValueDescriptionEn != null and query.attrValueDescriptionEn != ''">
+                AND record.attr_value_description_en = #{query.attrValueDescriptionEn}
+            </if>
+            <if test="query.attrValueDescriptionZh != null and query.attrValueDescriptionZh != ''">
+                AND record.attr_value_description_zh = #{query.attrValueDescriptionZh}
+            </if>
+            <if test="query.attrLevel != null">
+                AND record.attr_level = #{query.attrLevel}
+            </if>
+            <if test="query.remark != null and query.remark != ''">
+                AND record.remark = #{query.remark}
+            </if>
+            <if test="query.applyStatus != null and query.applyStatus != ''">
+                AND record.apply_status = #{query.applyStatus}
+            </if>
+            <if test="query.needsRequestId != null">
+                AND record.needs_request_id = #{query.needsRequestId}
+            </if>
+            <if test="query.purchaseRecord != null and query.purchaseRecord != ''">
+                AND record.purchase_record = #{query.purchaseRecord}
+            </if>
+        </where>
+    </select>
+</mapper>

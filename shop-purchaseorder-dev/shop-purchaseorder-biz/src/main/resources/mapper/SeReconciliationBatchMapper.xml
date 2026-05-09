@@ -1,0 +1,518 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.purchaseorder.mapper.SeReconciliationBatchMapper">
+
+    <resultMap id="seReconciliationBatchMap" type="com.cnpc.shop.purchaseorder.entity.SeReconciliationBatch">
+        <id property="id" column="id"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedTime" column="updated_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="revision" column="revision"/>
+        <result property="reconciliationBatchCode" column="reconciliation_batch_code"/>
+        <result property="reconciliationBatchName" column="reconciliation_batch_name"/>
+        <result property="reconciliationStatus" column="reconciliation_status"/>
+        <result property="reconciliationRemark" column="reconciliation_remark"/>
+        <result property="createdByFullName" column="created_by_full_name"/>
+        <result property="supplierCode" column="supplier_code"/>
+        <result property="supplierName" column="supplier_name"/>
+    </resultMap>
+    <delete id="physicalDelById">
+        delete
+        from tb_se_reconciliation_batch
+        where id = #{id}
+    </delete>
+    <select id="batchPage" resultType="com.cnpc.shop.purchaseorder.entity.SeReconciliationBatch">
+        -- select *,
+        -- (select count(*) from tb_se_reconciliation_order ro where rb.reconciliation_batch_code =
+        -- ro.reconciliation_batch_code and reconciliation_status = '1') receivableNumber,
+        -- CONCAT('全部：', (select count(*) from tb_se_reconciliation_order ro where rb.reconciliation_batch_code =
+        -- ro.reconciliation_batch_code),
+        -- '，应收订单：', (select count(*) from tb_se_reconciliation_order ro where rb.reconciliation_batch_code =
+        -- ro.reconciliation_batch_code and reconciliation_status = '1'),
+        -- '，售后订单：', (select count(*) from tb_se_reconciliation_order ro where rb.reconciliation_batch_code =
+        -- ro.reconciliation_batch_code and reconciliation_status = '2'),
+        -- '，争议订单：', (select count(*) from tb_se_reconciliation_order ro where rb.reconciliation_batch_code =
+        -- ro.reconciliation_batch_code and reconciliation_status = '3'),
+        -- '，人工取消订单：', (select count(*) from tb_se_reconciliation_order ro where rb.reconciliation_batch_code =
+        -- ro.reconciliation_batch_code and reconciliation_status = '4')) as 'overview'
+        -- from tb_se_reconciliation_batch rb
+
+--         SELECT
+--         rb.*,
+--         COALESCE(ro_counts.receivable, 0) AS receivableNumber,
+--         COALESCE(ro_counts.receivableTotalOrderAmount, 0) AS receivableTotalOrderAmount,
+--         CONCAT(
+--         '全部：', COALESCE(ro_counts.total, 0),
+--         '，应收订单：', COALESCE(ro_counts.receivable, 0),
+--         '，售后订单：', COALESCE(ro_counts.after_sale, 0),
+--         '，争议订单：', COALESCE(ro_counts.dispute, 0),
+--         '，人工取消订单：', COALESCE(ro_counts.cancel, 0)
+--         ) AS overview
+--         FROM
+--         tb_se_reconciliation_batch rb
+--         LEFT JOIN (
+--         SELECT
+--         reconciliation_batch_code,
+--         COUNT(*) AS total,
+--         COUNT(CASE WHEN receivable_quantity > 0 THEN 1 END) AS receivable,
+--         COUNT(CASE WHEN after_sale_quantity > 0 THEN 1 END) AS after_sale,
+--         COUNT(CASE WHEN dispute_quantity > 0 THEN 1 END) AS dispute,
+--         COUNT(CASE WHEN cancel_quantity > 0 THEN 1 END) AS cancel,
+--         COUNT(CASE WHEN audit_status = '-1' THEN 1 END) AS auditStatus,
+--         sum( receivable_quantity * tax_included_unit_price ) AS receivableTotalOrderAmount
+--         FROM
+--         tb_se_reconciliation_order
+--         GROUP BY
+--         reconciliation_batch_code
+--         ) ro_counts ON rb.reconciliation_batch_code = ro_counts.reconciliation_batch_code
+
+        SELECT
+        rb.*,
+        COALESCE(ro_counts.receivable, 0) AS receivableNumber,
+        COALESCE(ro_counts.receivableTotalOrderAmount, 0) AS receivableTotalOrderAmount,
+        CAST(ROUND(COALESCE(ro_counts.cancel, 0), 2) AS DECIMAL(16, 2)) as cancel,
+        CONCAT(
+--         '全部：', CAST(ROUND(COALESCE(ro_counts.total, 0), 2) AS DECIMAL(10, 2)),
+        '全部：', CAST(FLOOR(COALESCE(ro_counts.total, 0)) AS UNSIGNED INTEGER),
+        '，交易额：', CAST(ROUND(COALESCE(ro_counts.trading_volume, 0), 2) AS DECIMAL(16, 2)),
+        '，交易费：', CAST(ROUND(COALESCE(ro_counts.trading_volume, 0) * 0.008, 2) AS DECIMAL(16, 2)),
+--         '，应收订单：', CAST(ROUND(COALESCE(ro_counts.receivable, 0), 2) AS DECIMAL(10, 2)),
+        '，应收订单：', CAST(FLOOR(COALESCE(ro_counts.receivable, 0)) AS UNSIGNED INTEGER),
+--         '，售后订单：', CAST(ROUND(COALESCE(ro_counts.after_sale, 0), 2) AS DECIMAL(10, 2)),
+        '，售后订单：', CAST(FLOOR(COALESCE(ro_counts.after_sale, 0)) AS UNSIGNED INTEGER),
+--         '，争议订单(待处理)：', CAST(ROUND(COALESCE(ro_counts.dispute_pending, 0), 2) AS DECIMAL(10, 2)),
+        '，争议订单(待处理)：', CAST(FLOOR(COALESCE(ro_counts.dispute_pending, 0)) AS UNSIGNED INTEGER),
+--         '，争议订单(待提交)：', CAST(ROUND(COALESCE(ro_counts.dispute_submitted, 0), 2) AS DECIMAL(10, 2))
+        '，争议订单(待提交)：', CAST(FLOOR(COALESCE(ro_counts.dispute_submitted, 0)) AS UNSIGNED INTEGER)
+--         '，人工取消订单：', COALESCE(ro_counts.cancel, 0),
+        ) AS overview,
+        CAST(FLOOR(COALESCE(ro_counts.total, 0)) AS UNSIGNED INTEGER) as totalCount,
+        CAST(ROUND(COALESCE(ro_counts.trading_volume, 0), 2) AS DECIMAL(16, 2)) as totalOrderAmount,
+        CAST(ROUND(COALESCE(ro_counts.trading_volume, 0) * 0.008, 2) AS DECIMAL(16, 2)) as tradingFee,
+        CAST(FLOOR(COALESCE(ro_counts.receivable, 0)) AS UNSIGNED INTEGER) as receivableQuantity,
+        CAST(FLOOR(COALESCE(ro_counts.after_sale, 0)) AS UNSIGNED INTEGER) as afterSaleQuantity,
+        CAST(FLOOR(COALESCE(ro_counts.dispute_pending, 0)) AS UNSIGNED INTEGER) as disputeQuantityPending,
+        CAST(FLOOR(COALESCE(ro_counts.dispute_submitted, 0)) AS UNSIGNED INTEGER) as disputeQuantityUnSubmit
+        FROM
+        tb_se_reconciliation_batch rb
+        LEFT JOIN (
+        SELECT
+        reconciliation_batch_code,
+        SUM(COALESCE(quantity, 0)) AS total,
+        SUM(COALESCE(quantity, 0) * tax_included_unit_price) AS trading_volume,
+        SUM(COALESCE(receivable_quantity, 0)) AS receivable,
+        SUM(COALESCE(after_sale_quantity, 0)) AS after_sale,
+        -- 争议待处理
+        SUM(CASE WHEN audit_status = '-3' THEN COALESCE(dispute_quantity, 0) ELSE 0 END) AS dispute_pending,
+        -- 争议待提交
+        SUM(CASE WHEN audit_status = '-2' THEN COALESCE(dispute_quantity, 0) ELSE 0 END) AS dispute_submitted,
+        -- 人工取消数量
+        SUM(COALESCE(cancel_quantity, 0)) AS cancel,
+        SUM( receivable_quantity * tax_included_unit_price ) AS receivableTotalOrderAmount
+        FROM
+        tb_se_reconciliation_order
+        GROUP BY
+        reconciliation_batch_code
+        ) ro_counts ON rb.reconciliation_batch_code = ro_counts.reconciliation_batch_code
+        <where>
+            rb.del_flag = 0
+            <if test="query.reconciliationBatchCode !=null and query.reconciliationBatchCode !=''">
+                and rb.reconciliation_batch_code like concat('%',#{query.reconciliationBatchCode}, '%')
+            </if>
+            <if test="query.reconciliationBatchName !=null and query.reconciliationBatchName !=''">
+                and rb.reconciliation_batch_name like concat('%',#{query.reconciliationBatchName}, '%')
+            </if>
+            <if test="query.createdByFullName !=null and query.createdByFullName !=''">
+                and rb.created_by_full_name like concat('%',#{query.createdByFullName}, '%')
+            </if>
+            <if test="query.deleteAuthorizerStatus !=null and query.deleteAuthorizerStatus !=''">
+                and rb.delete_authorizer_status = #{query.deleteAuthorizerStatus}
+            </if>
+            <if test="query.reconciliationStatus !=null and query.reconciliationStatus !=''">
+                and rb.reconciliation_status = #{query.reconciliationStatus}
+            </if>
+            <if test="query.supplierName !=null and query.supplierName !=''">
+                and rb.supplier_name like concat('%',#{query.supplierName}, '%')
+            </if>
+            <if test="query.supplierCode !=null and query.supplierCode !=''">
+                and rb.supplier_code = #{query.supplierCode}
+            </if>
+            <if test='query.isAuditFlag !=null and query.isAuditFlag=="1"'>
+                and rb.reconciliation_status in ('1')
+            </if>
+            <if test='query.eqReconciliationStatus !=null and query.eqReconciliationStatus.size()>0'>
+                and rb.reconciliation_status in
+                <foreach collection="query.eqReconciliationStatus" open="(" close=")" separator="," item="status">
+                    #{status}
+                </foreach>
+            </if>
+            <if test='query.reconciliationBatchCodes !=null and query.reconciliationBatchCodes.size()>0'>
+                and rb.reconciliation_batch_code in
+                <foreach collection="query.reconciliationBatchCodes" open="(" close=")" separator="," item="item">
+                    #{item}
+                </foreach>
+            </if>
+        </where>
+        <if test='query.isAuditFlag !=null and query.isAuditFlag=="1"'>
+            order by CASE WHEN reconciliation_status = '1' THEN 0 ELSE 1 END, created_time DESC;
+        </if>
+        <if test='query.isAuditFlag == null or query.isAuditFlag!="1"'>
+            order by created_time desc
+        </if>
+    </select>
+    <select id="querySupplierBatchNumber"
+            resultType="com.cnpc.shop.purchaseorder.entity.SeReconciliationBatch">
+        SELECT supplier_code, reconciliation_batch_code
+        FROM (
+        SELECT
+        supplier_code,
+        reconciliation_batch_code,
+        ROW_NUMBER() OVER (
+        PARTITION BY supplier_code
+        ORDER BY created_time DESC
+        ) AS rn
+        FROM tb_se_reconciliation_batch
+        WHERE supplier_code IN
+        <foreach collection="supplierCodes" open="(" close=")" separator="," item="code">
+            #{code}
+        </foreach>
+        ) t
+        WHERE rn = 1;
+
+    </select>
+
+    <select id="selectReconciliationOrderCount" resultType="com.cnpc.shop.purchaseorder.vo.OrderCountVO">
+        SELECT
+        roder.reconciliation_batch_code,
+        COALESCE(count(0),0) as auditNumber
+        FROM
+        tb_se_reconciliation_order roder
+        <where>
+            roder.del_flag = 0
+            <if test="auditStatus != null and auditStatus !=''">
+                and roder.audit_status IN
+        <foreach collection="auditStatus" open="(" close=")" separator="," item="status">
+                #{status}
+            </foreach>
+            </if>
+            <if test="reconciliationBatchCodes != null and reconciliationBatchCodes.size() >0">
+                and roder.reconciliation_batch_code in
+                <foreach collection="reconciliationBatchCodes" open="(" close=")" separator="," item="code">
+                    #{code}
+                </foreach>
+            </if>
+        </where>
+        GROUP BY
+        roder.reconciliation_batch_code
+    </select>
+    <select id="batchPageOnFirstAudit" resultType="com.cnpc.shop.purchaseorder.entity.SeReconciliationBatch">
+--         SELECT
+--         rb.*,
+--         COALESCE(ro_counts.receivable, 0) AS receivableNumber,
+--         COALESCE(ro_counts.receivableTotalOrderAmount, 0) AS receivableTotalOrderAmount,
+--         CONCAT(
+--         '全部：', COALESCE(ro_counts.total, 0),
+--         '，应收订单：', COALESCE(ro_counts.receivable, 0),
+--         '，售后订单：', COALESCE(ro_counts.after_sale, 0),
+--         '，争议订单：', COALESCE(ro_counts.dispute, 0),
+--         '，人工取消订单：', COALESCE(ro_counts.cancel, 0)
+--         ) AS overview
+--         FROM
+--         tb_se_reconciliation_batch rb
+--         LEFT JOIN (
+--         SELECT
+--         reconciliation_batch_code,
+--         COUNT(*) AS total,
+--         COUNT(CASE WHEN receivable_quantity > 0 THEN 1 END) AS receivable,
+--         COUNT(CASE WHEN after_sale_quantity > 0 THEN 1 END) AS after_sale,
+--         COUNT(CASE WHEN dispute_quantity > 0 THEN 1 END) AS dispute,
+--         COUNT(CASE WHEN cancel_quantity > 0 THEN 1 END) AS cancel,
+--         COUNT(CASE WHEN audit_status = '-1' THEN 1 END) AS auditStatus,
+--         sum( receivable_quantity * tax_included_unit_price ) AS receivableTotalOrderAmount
+--         FROM
+--         tb_se_reconciliation_order
+--         GROUP BY
+--         reconciliation_batch_code
+--         ) ro_counts ON rb.reconciliation_batch_code = ro_counts.reconciliation_batch_code
+
+--         SELECT
+--         rb.*,
+--         COALESCE(ro_counts.receivable, 0) AS receivableNumber,
+--         COALESCE(ro_counts.receivableTotalOrderAmount, 0) AS receivableTotalOrderAmount,
+--         CONCAT(
+--         '全部：', COALESCE(ro_counts.total, 0),
+--         '，应收订单：', COALESCE(ro_counts.receivable, 0),
+--         '，售后订单：', COALESCE(ro_counts.after_sale, 0),
+--         '，争议订单：', COALESCE(ro_counts.dispute, 0),
+--         '，人工取消订单：', COALESCE(ro_counts.cancel, 0)
+--         ) AS overview
+--         FROM
+--         tb_se_reconciliation_batch rb
+--         LEFT JOIN (
+--         SELECT
+--         reconciliation_batch_code,
+--         SUM(COALESCE(receivable_quantity, 0) + COALESCE(after_sale_quantity, 0) + COALESCE(dispute_quantity, 0) + COALESCE(cancel_quantity, 0)) AS total,
+--         SUM(COALESCE(receivable_quantity, 0)) AS receivable,
+--         SUM(COALESCE(after_sale_quantity, 0)) AS after_sale,
+--         SUM(COALESCE(dispute_quantity, 0)) AS dispute,
+--         SUM(COALESCE(cancel_quantity, 0)) AS cancel,
+--         COUNT(CASE WHEN audit_status = '-1' THEN 1 END) AS auditStatus,
+--         SUM( receivable_quantity * tax_included_unit_price ) AS receivableTotalOrderAmount
+--         FROM
+--         tb_se_reconciliation_order
+--         GROUP BY
+--         reconciliation_batch_code
+--         ) ro_counts ON rb.reconciliation_batch_code = ro_counts.reconciliation_batch_code
+
+        SELECT
+        rb.*,
+        COALESCE(ro_counts.receivable, 0) AS receivableNumber,
+        COALESCE(ro_counts.receivableTotalOrderAmount, 0) AS receivableTotalOrderAmount,
+        CAST(ROUND(COALESCE(ro_counts.cancel, 0), 2) AS DECIMAL(10, 2)) as cancel,
+        CONCAT(
+        --         '全部：', CAST(ROUND(COALESCE(ro_counts.total, 0), 2) AS DECIMAL(10, 2)),
+        '全部：', CAST(FLOOR(COALESCE(ro_counts.total, 0)) AS UNSIGNED INTEGER),
+        '，交易额：', CAST(ROUND(COALESCE(ro_counts.trading_volume, 0), 2) AS DECIMAL(10, 2)),
+        '，交易费：', CAST(ROUND(COALESCE(ro_counts.trading_volume, 0) * 0.008, 2) AS DECIMAL(10, 2)),
+        --         '，应收订单：', CAST(ROUND(COALESCE(ro_counts.receivable, 0), 2) AS DECIMAL(10, 2)),
+        '，应收订单：', CAST(FLOOR(COALESCE(ro_counts.receivable, 0)) AS UNSIGNED INTEGER),
+        --         '，售后订单：', CAST(ROUND(COALESCE(ro_counts.after_sale, 0), 2) AS DECIMAL(10, 2)),
+        '，售后订单：', CAST(FLOOR(COALESCE(ro_counts.after_sale, 0)) AS UNSIGNED INTEGER),
+        --         '，争议订单(待处理)：', CAST(ROUND(COALESCE(ro_counts.dispute_pending, 0), 2) AS DECIMAL(10, 2)),
+        '，争议订单(待处理)：', CAST(FLOOR(COALESCE(ro_counts.dispute_pending, 0)) AS UNSIGNED INTEGER),
+        --         '，争议订单(待提交)：', CAST(ROUND(COALESCE(ro_counts.dispute_submitted, 0), 2) AS DECIMAL(10, 2))
+        '，争议订单(待提交)：', CAST(FLOOR(COALESCE(ro_counts.dispute_submitted, 0)) AS UNSIGNED INTEGER)
+--         '，人工取消订单：', COALESCE(ro_counts.cancel, 0)
+        ) AS overview,
+        CAST(FLOOR(COALESCE(ro_counts.total, 0)) AS UNSIGNED INTEGER) as totalCount,
+        CAST(ROUND(COALESCE(ro_counts.trading_volume, 0), 2) AS DECIMAL(10, 2)) as totalOrderAmount,
+        CAST(ROUND(COALESCE(ro_counts.trading_volume, 0) * 0.008, 2) AS DECIMAL(10, 2)) as tradingFee,
+        CAST(FLOOR(COALESCE(ro_counts.receivable, 0)) AS UNSIGNED INTEGER) as receivableQuantity,
+        CAST(FLOOR(COALESCE(ro_counts.after_sale, 0)) AS UNSIGNED INTEGER) as afterSaleQuantity,
+        CAST(FLOOR(COALESCE(ro_counts.dispute_pending, 0)) AS UNSIGNED INTEGER) as disputeQuantityPending,
+        CAST(FLOOR(COALESCE(ro_counts.dispute_submitted, 0)) AS UNSIGNED INTEGER) as disputeQuantityUnSubmit
+        FROM
+        tb_se_reconciliation_batch rb
+        LEFT JOIN (
+        SELECT
+        reconciliation_batch_code,
+        SUM(COALESCE(quantity, 0)) AS total,
+        SUM(COALESCE(quantity, 0) * tax_included_unit_price) AS trading_volume,
+        SUM(COALESCE(receivable_quantity, 0)) AS receivable,
+        SUM(COALESCE(after_sale_quantity, 0)) AS after_sale,
+        -- 争议待处理
+        SUM(CASE WHEN audit_status = '-3' THEN COALESCE(dispute_quantity, 0) ELSE 0 END) AS dispute_pending,
+        -- 争议待提交
+        SUM(CASE WHEN audit_status = '-2' THEN COALESCE(dispute_quantity, 0) ELSE 0 END) AS dispute_submitted,
+        -- 人工取消数量
+        SUM(COALESCE(cancel_quantity, 0)) AS cancel,
+        SUM( receivable_quantity * tax_included_unit_price ) AS receivableTotalOrderAmount
+        FROM
+        tb_se_reconciliation_order
+        GROUP BY
+        reconciliation_batch_code
+        ) ro_counts ON rb.reconciliation_batch_code = ro_counts.reconciliation_batch_code
+        <where>
+            rb.del_flag = 0
+            AND rb.reconciliation_batch_code in (select DISTINCT reconciliation_batch_code from tb_se_reconciliation_order where del_flag = 0 and audit_status in ('-1', '1', '3'))
+            <if test="query.reconciliationBatchCode !=null and query.reconciliationBatchCode !=''">
+                and rb.reconciliation_batch_code like concat('%',#{query.reconciliationBatchCode}, '%')
+            </if>
+            <if test="query.reconciliationBatchName !=null and query.reconciliationBatchName !=''">
+                and rb.reconciliation_batch_name like concat('%',#{query.reconciliationBatchName}, '%')
+            </if>
+            <if test="query.createdByFullName !=null and query.createdByFullName !=''">
+                and rb.created_by_full_name like concat('%',#{query.createdByFullName}, '%')
+            </if>
+            <if test="query.reconciliationStatus !=null and query.reconciliationStatus !=''">
+                and rb.reconciliation_status = #{query.reconciliationStatus}
+            </if>
+            <if test="query.supplierName !=null and query.supplierName !=''">
+                and rb.supplier_name like concat('%',#{query.supplierName}, '%')
+            </if>
+            <if test="query.supplierCode !=null and query.supplierCode !=''">
+                and rb.supplier_code = #{query.supplierCode}
+            </if>
+            <if test='query.isAuditFlag !=null and query.isAuditFlag=="1"'>
+                and rb.reconciliation_status in ('1')
+            </if>
+            <if test='query.eqReconciliationStatus !=null and query.eqReconciliationStatus.size()>0'>
+                and rb.reconciliation_status in
+                <foreach collection="query.eqReconciliationStatus" open="(" close=")" separator="," item="status">
+                    #{status}
+                </foreach>
+            </if>
+            <if test='query.reconciliationBatchCodes !=null and query.reconciliationBatchCodes.size()>0'>
+                and rb.reconciliation_batch_code in
+                <foreach collection="query.reconciliationBatchCodes" open="(" close=")" separator="," item="item">
+                    #{item}
+                </foreach>
+            </if>
+        </where>
+        <if test='query.isAuditFlag !=null and query.isAuditFlag=="1"'>
+            order by CASE WHEN reconciliation_status = '1' THEN 0 ELSE 1 END, created_time DESC;
+        </if>
+        <if test='query.isAuditFlag == null or query.isAuditFlag!="1"'>
+            order by created_time desc
+        </if>
+    </select>
+    <select id="batchPageOnSecondAudit" resultType="com.cnpc.shop.purchaseorder.entity.SeReconciliationBatch">
+--         SELECT
+--         rb.*,
+--         COALESCE(ro_counts.receivable, 0) AS receivableNumber,
+--         COALESCE(ro_counts.receivableTotalOrderAmount, 0) AS receivableTotalOrderAmount,
+--         CONCAT(
+--         '全部：', COALESCE(ro_counts.total, 0),
+--         '，应收订单：', COALESCE(ro_counts.receivable, 0),
+--         '，售后订单：', COALESCE(ro_counts.after_sale, 0),
+--         '，争议订单：', COALESCE(ro_counts.dispute, 0),
+--         '，人工取消订单：', COALESCE(ro_counts.cancel, 0)
+--         ) AS overview
+--         FROM
+--         tb_se_reconciliation_batch rb
+--         LEFT JOIN (
+--         SELECT
+--         reconciliation_batch_code,
+--         COUNT(*) AS total,
+--         COUNT(CASE WHEN receivable_quantity > 0 THEN 1 END) AS receivable,
+--         COUNT(CASE WHEN after_sale_quantity > 0 THEN 1 END) AS after_sale,
+--         COUNT(CASE WHEN dispute_quantity > 0 THEN 1 END) AS dispute,
+--         COUNT(CASE WHEN cancel_quantity > 0 THEN 1 END) AS cancel,
+--         COUNT(CASE WHEN audit_status = '-1' THEN 1 END) AS auditStatus,
+--         sum( receivable_quantity * tax_included_unit_price ) AS receivableTotalOrderAmount
+--         FROM
+--         tb_se_reconciliation_order
+--         GROUP BY
+--         reconciliation_batch_code
+--         ) ro_counts ON rb.reconciliation_batch_code = ro_counts.reconciliation_batch_code
+
+--         SELECT
+--         rb.*,
+--         COALESCE(ro_counts.receivable, 0) AS receivableNumber,
+--         COALESCE(ro_counts.receivableTotalOrderAmount, 0) AS receivableTotalOrderAmount,
+--         CONCAT(
+--         '全部：', COALESCE(ro_counts.total, 0),
+--         '，应收订单：', COALESCE(ro_counts.receivable, 0),
+--         '，售后订单：', COALESCE(ro_counts.after_sale, 0),
+--         '，争议订单：', COALESCE(ro_counts.dispute, 0),
+--         '，人工取消订单：', COALESCE(ro_counts.cancel, 0)
+--         ) AS overview
+--         FROM
+--         tb_se_reconciliation_batch rb
+--         LEFT JOIN (
+--         SELECT
+--         reconciliation_batch_code,
+--         SUM(COALESCE(receivable_quantity, 0) + COALESCE(after_sale_quantity, 0) + COALESCE(dispute_quantity, 0) + COALESCE(cancel_quantity, 0)) AS total,
+--         SUM(COALESCE(receivable_quantity, 0)) AS receivable,
+--         SUM(COALESCE(after_sale_quantity, 0)) AS after_sale,
+--         SUM(COALESCE(dispute_quantity, 0)) AS dispute,
+--         SUM(COALESCE(cancel_quantity, 0)) AS cancel,
+--         COUNT(CASE WHEN audit_status = '-1' THEN 1 END) AS auditStatus,
+--         sum( receivable_quantity * tax_included_unit_price ) AS receivableTotalOrderAmount
+--         FROM
+--         tb_se_reconciliation_order
+--         GROUP BY
+--         reconciliation_batch_code
+--         ) ro_counts ON rb.reconciliation_batch_code = ro_counts.reconciliation_batch_code
+
+        SELECT
+        rb.*,
+        COALESCE(ro_counts.receivable, 0) AS receivableNumber,
+        COALESCE(ro_counts.receivableTotalOrderAmount, 0) AS receivableTotalOrderAmount,
+        CAST(ROUND(COALESCE(ro_counts.cancel, 0), 2) AS DECIMAL(10, 2)) as cancel,
+        CONCAT(
+        --         '全部：', CAST(ROUND(COALESCE(ro_counts.total, 0), 2) AS DECIMAL(10, 2)),
+        '全部：', CAST(FLOOR(COALESCE(ro_counts.total, 0)) AS UNSIGNED INTEGER),
+        '，交易额：', CAST(ROUND(COALESCE(ro_counts.trading_volume, 0), 2) AS DECIMAL(10, 2)),
+        '，交易费：', CAST(ROUND(COALESCE(ro_counts.trading_volume, 0) * 0.008, 2) AS DECIMAL(10, 2)),
+        --         '，应收订单：', CAST(ROUND(COALESCE(ro_counts.receivable, 0), 2) AS DECIMAL(10, 2)),
+        '，应收订单：', CAST(FLOOR(COALESCE(ro_counts.receivable, 0)) AS UNSIGNED INTEGER),
+        --         '，售后订单：', CAST(ROUND(COALESCE(ro_counts.after_sale, 0), 2) AS DECIMAL(10, 2)),
+        '，售后订单：', CAST(FLOOR(COALESCE(ro_counts.after_sale, 0)) AS UNSIGNED INTEGER),
+        --         '，争议订单(待处理)：', CAST(ROUND(COALESCE(ro_counts.dispute_pending, 0), 2) AS DECIMAL(10, 2)),
+        '，争议订单(待处理)：', CAST(FLOOR(COALESCE(ro_counts.dispute_pending, 0)) AS UNSIGNED INTEGER),
+        --         '，争议订单(待提交)：', CAST(ROUND(COALESCE(ro_counts.dispute_submitted, 0), 2) AS DECIMAL(10, 2))
+        '，争议订单(待提交)：', CAST(FLOOR(COALESCE(ro_counts.dispute_submitted, 0)) AS UNSIGNED INTEGER)
+--         '，人工取消订单：', COALESCE(ro_counts.cancel, 0)
+        ) AS overview,
+        CAST(FLOOR(COALESCE(ro_counts.total, 0)) AS UNSIGNED INTEGER) as totalCount,
+        CAST(ROUND(COALESCE(ro_counts.trading_volume, 0), 2) AS DECIMAL(10, 2)) as totalOrderAmount,
+        CAST(ROUND(COALESCE(ro_counts.trading_volume, 0) * 0.008, 2) AS DECIMAL(10, 2)) as tradingFee,
+        CAST(FLOOR(COALESCE(ro_counts.receivable, 0)) AS UNSIGNED INTEGER) as receivableQuantity,
+        CAST(FLOOR(COALESCE(ro_counts.after_sale, 0)) AS UNSIGNED INTEGER) as afterSaleQuantity,
+        CAST(FLOOR(COALESCE(ro_counts.dispute_pending, 0)) AS UNSIGNED INTEGER) as disputeQuantityPending,
+        CAST(FLOOR(COALESCE(ro_counts.dispute_submitted, 0)) AS UNSIGNED INTEGER) as disputeQuantityUnSubmit
+        FROM
+        tb_se_reconciliation_batch rb
+        LEFT JOIN (
+        SELECT
+        reconciliation_batch_code,
+        SUM(COALESCE(quantity, 0)) AS total,
+        SUM(COALESCE(quantity, 0) * tax_included_unit_price) AS trading_volume,
+        SUM(COALESCE(receivable_quantity, 0)) AS receivable,
+        SUM(COALESCE(after_sale_quantity, 0)) AS after_sale,
+        -- 争议待处理
+        SUM(CASE WHEN audit_status = '-3' THEN COALESCE(dispute_quantity, 0) ELSE 0 END) AS dispute_pending,
+        -- 争议待提交
+        SUM(CASE WHEN audit_status = '-2' THEN COALESCE(dispute_quantity, 0) ELSE 0 END) AS dispute_submitted,
+        -- 人工取消数量
+        SUM(COALESCE(cancel_quantity, 0)) AS cancel,
+        SUM( receivable_quantity * tax_included_unit_price ) AS receivableTotalOrderAmount
+        FROM
+        tb_se_reconciliation_order
+        GROUP BY
+        reconciliation_batch_code
+        ) ro_counts ON rb.reconciliation_batch_code = ro_counts.reconciliation_batch_code
+        <where>
+            rb.del_flag = 0
+            AND rb.reconciliation_batch_code in (select DISTINCT reconciliation_batch_code from tb_se_reconciliation_order where del_flag = 0 and audit_status in ('1', '3'))
+            <if test="query.reconciliationBatchCode !=null and query.reconciliationBatchCode !=''">
+                and rb.reconciliation_batch_code like concat('%',#{query.reconciliationBatchCode}, '%')
+            </if>
+            <if test="query.reconciliationBatchName !=null and query.reconciliationBatchName !=''">
+                and rb.reconciliation_batch_name like concat('%',#{query.reconciliationBatchName}, '%')
+            </if>
+            <if test="query.createdByFullName !=null and query.createdByFullName !=''">
+                and rb.created_by_full_name like concat('%',#{query.createdByFullName}, '%')
+            </if>
+            <if test="query.reconciliationStatus !=null and query.reconciliationStatus !=''">
+                and rb.reconciliation_status = #{query.reconciliationStatus}
+            </if>
+            <if test="query.supplierName !=null and query.supplierName !=''">
+                and rb.supplier_name like concat('%',#{query.supplierName}, '%')
+            </if>
+            <if test="query.supplierCode !=null and query.supplierCode !=''">
+                and rb.supplier_code = #{query.supplierCode}
+            </if>
+            <if test='query.isAuditFlag !=null and query.isAuditFlag=="1"'>
+                and rb.reconciliation_status in ('1')
+            </if>
+            <if test='query.eqReconciliationStatus !=null and query.eqReconciliationStatus.size()>0'>
+                and rb.reconciliation_status in
+                <foreach collection="query.eqReconciliationStatus" open="(" close=")" separator="," item="status">
+                    #{status}
+                </foreach>
+            </if>
+            <if test='query.reconciliationBatchCodes !=null and query.reconciliationBatchCodes.size()>0'>
+                and rb.reconciliation_batch_code in
+                <foreach collection="query.reconciliationBatchCodes" open="(" close=")" separator="," item="item">
+                    #{item}
+                </foreach>
+            </if>
+        </where>
+        <if test='query.isAuditFlag !=null and query.isAuditFlag=="1"'>
+            order by CASE WHEN reconciliation_status = '1' THEN 0 ELSE 1 END, created_time DESC;
+        </if>
+        <if test='query.isAuditFlag == null or query.isAuditFlag!="1"'>
+            order by created_time desc
+        </if>
+    </select>
+
+</mapper>

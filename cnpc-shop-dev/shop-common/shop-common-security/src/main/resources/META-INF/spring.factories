@@ -1,0 +1,8 @@
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
+  com.cnpc.shop.common.security.component.ShopTokenEnhancer,\
+  com.cnpc.shop.common.security.component.ShopSecurityInnerAspect,\
+  com.cnpc.shop.common.security.service.ShopUserDetailsServiceImpl,\
+  com.cnpc.shop.common.security.serializer.ShopTokenStoreAutoConfiguration,\
+  com.cnpc.shop.common.security.listener.AuthenticationFailureEventListener,\
+  com.cnpc.shop.common.security.listener.AuthenticationSuccessEventListener
+

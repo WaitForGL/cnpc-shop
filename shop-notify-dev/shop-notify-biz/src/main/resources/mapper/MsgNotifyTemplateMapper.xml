@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.notify.mapper.MsgNotifyTemplateMapper">
+
+  <resultMap id="msgNotifyTemplateMap" type="com.cnpc.shop.notify.entity.MsgNotifyTemplate">
+					 <id property="id" column="id"/>
+					  <result property="createdUser" column="created_user"/>
+                        <result property="createdTime" column="created_time"/>
+                        <result property="updatedUser" column="updated_user"/>
+                        <result property="updatedTime" column="updated_time"/>
+                        <result property="notifyChannel" column="notify_channel"/>
+                        <result property="msgLanguage" column="msg_language"/>
+                        <result property="msgType" column="msg_type"/>
+                        <result property="title" column="title"/>
+                        <result property="content" column="content"/>
+                        <result property="outTemplateId" column="out_template_id"/>
+                        <result property="remark" column="remark"/>
+            </resultMap>
+</mapper>

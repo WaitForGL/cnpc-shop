@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.purchaseorder.mapper.SeReconciliationOrderMapper">
+
+    <resultMap id="seReconciliationOrderMap" type="com.cnpc.shop.purchaseorder.entity.SeReconciliationOrder">
+        <id property="id" column="id"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedTime" column="updated_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="revision" column="revision"/>
+        <result property="purchaseOrderNo" column="purchase_order_no"/>
+        <result property="lineItemNo" column="line_item_no"/>
+        <result property="dataSource" column="data_source"/>
+        <result property="purchaseOrderSource" column="purchase_order_source"/>
+        <result property="purchaseOrderStatus" column="purchase_order_status"/>
+        <result property="supplierCode" column="supplier_code"/>
+        <result property="supplierName" column="supplier_name"/>
+        <result property="isInternalSupplier" column="is_internal_supplier"/>
+        <result property="supplierLevel" column="supplier_level"/>
+        <result property="supplierType" column="supplier_type"/>
+        <result property="domesticOrImported" column="domestic_or_imported"/>
+        <result property="currency" column="currency"/>
+        <result property="totalOrderAmount" column="total_order_amount"/>
+        <result property="procurementResultType" column="procurement_result_type"/>
+        <result property="procurementResultNumber" column="procurement_result_number"/>
+        <result property="procurementSchemeNumber" column="procurement_scheme_number"/>
+        <result property="procurementMethod" column="procurement_method"/>
+        <result property="procurementCategory" column="procurement_category"/>
+        <result property="procurementSource" column="procurement_source"/>
+        <result property="sourcingMethod" column="sourcing_method"/>
+        <result property="procurementMode" column="procurement_mode"/>
+        <result property="workOrderType" column="work_order_type"/>
+        <result property="trusteeUnitName" column="trustee_unit_name"/>
+        <result property="entrustingUnitName" column="entrusting_unit_name"/>
+        <result property="regionCompany" column="region_company"/>
+        <result property="regionCompanyName" column="region_company_name"/>
+        <result property="internalOrganization" column="internal_organization"/>
+        <result property="internalOrganizationName" column="internal_organization_name"/>
+        <result property="orderCreationDate" column="order_creation_date"/>
+        <result property="creator" column="creator"/>
+        <result property="orderConfirmationDate" column="order_confirmation_date"/>
+        <result property="orderCancellationDate" column="order_cancellation_date"/>
+        <result property="procurementPlanNumber" column="procurement_plan_number"/>
+        <result property="procurementPlanLineItemNumber" column="procurement_plan_line_item_number"/>
+        <result property="frameworkAgreementNumber" column="framework_agreement_number"/>
+        <result property="frameworkAgreementLineItemNumber" column="framework_agreement_line_item_number"/>
+        <result property="materialLevel" column="material_level"/>
+        <result property="materialCategoryCode" column="material_category_code"/>
+        <result property="materialCategoryName" column="material_category_name"/>
+        <result property="materialCode" column="material_code"/>
+        <result property="materialDescription" column="material_description"/>
+        <result property="measurementUnit" column="measurement_unit"/>
+        <result property="quantity" column="quantity"/>
+        <result property="acceptedQuantity" column="accepted_quantity"/>
+        <result property="rejectedQuantity" column="rejected_quantity"/>
+        <result property="taxIncludedUnitPrice" column="tax_included_unit_price"/>
+        <result property="taxRate" column="tax_rate"/>
+        <result property="freight" column="freight"/>
+        <result property="miscellaneousFee" column="miscellaneous_fee"/>
+        <result property="tariff" column="tariff"/>
+        <result property="insuranceFee" column="insurance_fee"/>
+        <result property="otherFees" column="other_fees"/>
+        <result property="lineItemTotalPrice" column="line_item_total_price"/>
+        <result property="manufacturerCode" column="manufacturer_code"/>
+        <result property="manufacturerName" column="manufacturer_name"/>
+        <result property="factory" column="factory"/>
+        <result property="factoryName" column="factory_name"/>
+        <result property="inventoryLocation" column="inventory_location"/>
+        <result property="inventoryLocationName" column="inventory_location_name"/>
+        <result property="procurementResultName" column="procurement_result_name"/>
+        <result property="draftTime" column="draft_time"/>
+        <result property="companyCode" column="company_code"/>
+        <result property="erpPurchaseOrderNumber" column="erp_purchase_order_number"/>
+        <result property="contractNo" column="contract_no"/>
+        <result property="erpPlanNumber" column="erp_plan_number"/>
+        <result property="remark" column="remark"/>
+        <result property="erpSendTime" column="erp_send_time"/>
+        <result property="orderEsId" column="order_es_id"/>
+        <result property="reconciliationBatchCode" column="reconciliation_batch_code"/>
+        <result property="reconciliationBatchName" column="reconciliation_batch_name"/>
+        <result property="reconciliationCount" column="reconciliation_count"/>
+        <result property="auditStatus" column="audit_status"/>
+        <result property="auditUserName" column="audit_user_name"/>
+        <result property="auditFullName" column="audit_full_name"/>
+        <result property="auditTime" column="audit_time"/>
+        <result property="auditRemark" column="audit_remark"/>
+    </resultMap>
+    <delete id="physicalDeletionByIds">
+        delete from tb_se_reconciliation_order where id in
+        <foreach collection="ids" open="(" close=")" separator="," item="id">
+            #{id}
+        </foreach>
+    </delete>
+    <select id="batchStatistics" resultType="com.cnpc.shop.purchaseorder.vo.statistic.BatchPageStatisticsVO">
+<!--        SELECT-->
+<!--        rorder.reconciliation_batch_code,-->
+<!--        COUNT( CASE WHEN rorder.receivable_quantity > 0 THEN 1 END ) AS receivableOrderQuantity,-->
+<!--        COALESCE ( sum( rorder.receivable_quantity * rorder.tax_included_unit_price ), 0 ) AS receivableAmount,-->
+
+<!--        COUNT( CASE WHEN rorder.after_sale_quantity > 0 THEN 1 END ) AS afterSaleOrderQuantity,-->
+<!--        COALESCE ( sum( rorder.after_sale_quantity * rorder.tax_included_unit_price ), 0 ) AS afterSaleAmount,-->
+
+<!--        COUNT( CASE WHEN rorder.dispute_quantity > 0 THEN 1 END ) AS disputeOrderQuantity,-->
+<!--        COALESCE ( sum( rorder.dispute_quantity * rorder.tax_included_unit_price ), 0 ) AS disputeAmount,-->
+
+<!--        COUNT( CASE WHEN rorder.cancel_quantity > 0 THEN 1 END ) AS cancelOrderQuantity,-->
+<!--        COALESCE ( sum( rorder.cancel_quantity * rorder.tax_included_unit_price ), 0 ) AS cancelAmount-->
+<!--        FROM-->
+<!--        tb_se_reconciliation_order rorder-->
+<!--        <where>-->
+<!--            rorder.del_flag = 0-->
+<!--            <if test="batchCodes != null and batchCodes.size() > 0 ">-->
+<!--                and rorder.reconciliation_batch_code in-->
+<!--                <foreach collection="batchCodes" open="(" close=")" separator="," item="item">-->
+<!--                    #{item}-->
+<!--                </foreach>-->
+<!--            </if>-->
+<!--        </where>-->
+<!--        GROUP BY rorder.-->
+<!--        reconciliation_batch_code-->
+--         SELECT
+--         rorder.reconciliation_batch_code,
+--         COUNT( CASE WHEN rorder.receivable_quantity > 0 THEN 1 END ) AS receivableOrderQuantity,
+--         COALESCE ( sum( rorder.receivable_quantity * rorder.tax_included_unit_price ), 0 ) AS receivableAmount,
+--
+--         COUNT( CASE WHEN rorder.after_sale_quantity > 0 THEN 1 END ) AS afterSaleOrderQuantity,
+--         COALESCE ( sum( rorder.after_sale_quantity * rorder.tax_included_unit_price ), 0 ) AS afterSaleAmount,
+--
+--         COUNT( CASE WHEN rorder.dispute_quantity > 0 THEN 1 END ) AS disputeOrderQuantity,
+--         COALESCE ( sum( rorder.dispute_quantity * rorder.tax_included_unit_price ), 0 ) AS disputeAmount,
+--
+--         COUNT( CASE WHEN rorder.cancel_quantity > 0 THEN 1 END ) AS cancelOrderQuantity,
+--         COALESCE ( sum( rorder.cancel_quantity * rorder.tax_included_unit_price ), 0 ) AS cancelAmount
+--         FROM
+--         tb_se_reconciliation_order rorder
+
+        SELECT
+        rorder.reconciliation_batch_code,
+        -- 应收
+        SUM(COALESCE(rorder.receivable_quantity, 0)) AS receivableOrderQuantity,
+        COALESCE(sum(rorder.receivable_quantity * rorder.tax_included_unit_price ), 0 ) AS receivableAmount,
+        -- 售后
+        SUM(COALESCE(rorder.after_sale_quantity, 0)) AS afterSaleOrderQuantity,
+        COALESCE(sum(rorder.after_sale_quantity * rorder.tax_included_unit_price ), 0 ) AS afterSaleAmount,
+        -- 争议待处理
+        SUM(CASE WHEN audit_status = '-3' THEN COALESCE(rorder.dispute_quantity, 0) ELSE 0 END ) AS
+        disputePendingOrderQuantity,
+        SUM(CASE WHEN audit_status = '-3' THEN COALESCE(rorder.dispute_quantity, 0) ELSE 0 END *
+        COALESCE(rorder.tax_included_unit_price, 0)) AS disputePendingAmount,
+        -- 争议待提交
+        SUM(CASE WHEN audit_status = '-2' THEN COALESCE(rorder.dispute_quantity, 0) ELSE 0 END ) AS
+        disputeSubmittedOrderQuantity,
+        SUM(CASE WHEN audit_status = '-2' THEN COALESCE(rorder.dispute_quantity, 0) ELSE 0 END *
+        COALESCE(rorder.tax_included_unit_price, 0)) AS disputeSubmittedAmount,
+        -- 取消
+        SUM(COALESCE(rorder.cancel_quantity, 0)) AS cancelOrderQuantity,
+        COALESCE (sum(rorder.cancel_quantity * rorder.tax_included_unit_price ), 0 ) AS cancelAmount
+        FROM
+        tb_se_reconciliation_order rorder
+        <where>
+            rorder.del_flag = 0
+            <if test="batchCodes != null and batchCodes.size() > 0 ">
+                and rorder.reconciliation_batch_code in
+                <foreach collection="batchCodes" open="(" close=")" separator="," item="item">
+                    #{item}
+                </foreach>
+            </if>
+        </where>
+        GROUP BY rorder.
+        reconciliation_batch_code
+    </select>
+    <select id="queryOrderPageOnYmzAfterMatchQuery"
+            resultType="com.cnpc.shop.purchaseorder.entity.SeReconciliationOrder">
+        SELECT
+            ro.*,
+            CASE
+                WHEN ro.dispute_quantity > ya.return_quantity THEN ya.return_quantity
+                ELSE ro.dispute_quantity
+                END as incremental_after_sale_quantity
+        FROM
+            tb_se_reconciliation_order ro
+                INNER JOIN (select order_no, line_item_no, SUM(COALESCE(return_quantity, 0)) as return_quantity from tb_se_ymz_aftermarket where del_flag = 0 AND status = '0' AND line_item_no IS NOT NULL AND line_item_no != '' GROUP BY order_no, line_item_no) ya
+                           on ro.del_flag = 0
+                               AND ro.reconciliation_batch_code = #{batchCode}
+                               AND ro.dispute_quantity IS NOT NULL
+                               AND ro.dispute_quantity != 0
+	and ro.purchase_order_no = ya.order_no
+	and ro.line_item_no = ya.line_item_no
+    </select>
+    <delete id="physicalDelByBatchCode">
+        delete from tb_se_reconciliation_order where reconciliation_batch_code = #{batchCode}
+    </delete>
+</mapper>

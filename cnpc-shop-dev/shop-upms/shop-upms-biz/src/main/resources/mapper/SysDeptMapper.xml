@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cnpc.shop.admin.mapper.SysDeptMapper">
+
+	<select id="getDeptListById" resultType="com.cnpc.shop.admin.api.entity.SysDept">
+      select* from sys_dept where dept_id in (select descendant from sys_dept_relation where ancestor=#{deptId})
+	</select>
+
+	<select id="getDeptListByDeptType" resultType="com.cnpc.shop.admin.api.entity.SysDept">
+      select * from sys_dept where dept_type in ('2','3')
+	</select>
+
+	<select id="getDeptListByDeptTypeTz" resultType="com.cnpc.shop.admin.api.entity.SysDept">
+      select * from sys_dept where dept_type in ('1','2','3')
+	</select>
+
+	<select id="getDeptsByIds" resultType="com.cnpc.shop.admin.api.entity.SysDept">
+		SELECT *
+			FROM
+			sys_dept
+			<where>
+				del_flag = 0
+				<if test="deptIds != '' and deptIds != null ">
+					and find_in_set(dept_id,#{deptIds})
+				</if>
+				<if test="tenantId != '' and tenantId != null ">
+					and tenant_id =#{tenantId}
+				</if>
+			</where>
+	</select>
+
+    <select id="getParentIdByGroupName" resultType="integer">
+        SELECT t.parentId
+            FROM
+            (
+            SELECT dept_id AS parentId
+            FROM
+            sys_dept
+            WHERE
+            del_flag = 0
+            AND
+            name = #{parentName}
+            <if test="tenantId != '' and tenantId != null ">
+                and tenant_id =#{tenantId}
+            </if>
+
+            UNION ALL
+
+            SELECT parent_id AS parentId
+            FROM
+            sys_dept
+            WHERE
+            del_flag = 0
+            AND
+            name = #{name}
+            <if test="tenantId != '' and tenantId != null ">
+                and tenant_id =#{tenantId}
+            </if>
+            ) t
+            GROUP BY t.parentId
+            HAVING COUNT(t.parentId) = 2
+    </select>
+
+
+	<select id="getDeptInfoList" resultType="com.cnpc.shop.admin.api.vo.DeptInfoVO">
+		SELECT
+			sd.dept_id as deptId,
+			sd.`name` as deptName,
+			sdp.dept_id as parentId,
+			sdp.`name` as parentName,
+		sd.tenant_id
+		FROM
+			sys_dept sd
+				LEFT JOIN sys_dept sdp on sdp.dept_id = sd.parent_id
+		<where>
+			and sd.del_flag = 0
+			and sd.dept_id in
+			<foreach collection="deptIdList" item="item" index="index" open="(" close=")" separator=",">
+				#{item}
+			</foreach>
+		</where>
+	</select>
+    <select id="selectDept" resultType="com.cnpc.shop.admin.api.entity.SysDept">
+		WITH RECURSIVE dept_tree AS (
+            SELECT *
+            FROM sys_dept
+            WHERE dept_id = #{deptId}
+            and del_flag = 0
+            UNION ALL
+
+            SELECT s.*
+            FROM sys_dept AS s
+            JOIN dept_tree AS p ON s.parent_id = p.dept_id
+            WHERE s.del_flag = 0
+        )
+        SELECT * FROM dept_tree
+	</select>
+
+    <select id="getDeptFullPath" resultType="java.lang.String">
+        WITH RECURSIVE dept_hierarchy AS (
+            SELECT dept_id,NAME,parent_id,dept_type ,name AS dept_path FROM sys_dept WHERE dept_id = #{query.deptId} and del_flag = 0 and dept_id != parent_id
+            UNION ALL
+            SELECT d.dept_id,d.NAME,d.parent_id,d.dept_type ,CONCAT( d.NAME, '-', dh.dept_path ) AS dept_path FROM sys_dept d
+            INNER JOIN dept_hierarchy dh ON d.dept_id = dh.parent_id
+            WHERE  d.del_flag = 0 and d.dept_id != d.parent_id
+        )
+        SELECT dept_path FROM dept_hierarchy  WHERE dept_type = #{query.deptType}
+        limit 1
+    </select>
+
+
+    <select id="getBelongBureauDept" resultType="com.cnpc.shop.admin.api.entity.SysDept">
+        WITH RECURSIVE parent AS (
+            SELECT dept_id, name, parent_id, dept_type FROM sys_dept  WHERE dept_id = #{deptId} and del_flag = 0
+            UNION ALL
+            SELECT c.dept_id, c.name, c.parent_id, c.dept_type  FROM sys_dept c
+            INNER JOIN parent p ON p.parent_id = c.dept_id
+            where c.del_flag = 0
+        )
+        select * FROM parent  where dept_type = #{deptType}
+    </select>
+
+    <select id="getBelongBureauDeptBranchDept" resultType="com.cnpc.shop.admin.api.entity.SysDept">
+        WITH recursive r as (
+            select dept_id, name, parent_id, dept_type from sys_dept where dept_id = #{deptId} and del_flag = 0
+            union ALL
+            select dept.dept_id,dept.`name`,dept.parent_id,dept.dept_type from sys_dept dept
+            inner join r on r.dept_id = dept.parent_id
+            where dept.del_flag = 0
+        )
+        select * from r
+    </select>
+
+    <select id="selectTopDeptName" resultType="com.cnpc.shop.admin.api.vo.SysDeptTopVO">
+        WITH RECURSIVE dept_ancestors AS (
+        SELECT dept_id, parent_id, NAME, dept_type, dept_id AS origin_dept_id
+        FROM sys_dept
+        WHERE parent_id IS NOT NULL AND del_flag = '0' AND dept_id IN
+        <foreach collection="deptIdList" item="deptId" open="(" close=")" separator=",">
+            #{deptId}
+        </foreach>
+
+        UNION ALL
+        SELECT d.dept_id,d.parent_id,d.NAME,d.dept_type, da.origin_dept_id
+        FROM sys_dept d INNER JOIN dept_ancestors da ON d.dept_id = da.parent_id
+        WHERE d.parent_id IS NOT NULL AND d.del_flag = '0'
+        )
+        SELECT da.dept_id,da.NAME,da.parent_id,da.dept_type,da.origin_dept_id
+        FROM dept_ancestors da
+        WHERE parent_id = 0
+        ORDER BY da.origin_dept_id;
+    </select>
+    <select id="selectSubordinateDept" resultType="java.util.Map">
+        WITH RECURSIVE dept_recursive AS (
+        -- 初始层级：当前部门的直接子部门
+        SELECT
+        dept_id,
+        parent_id,
+        name,
+        dept_type,
+        sort
+        FROM sys_dept
+        WHERE parent_id = #{currentDeptId}
+        AND del_flag = '0'
+        <if test="excludedDeptIds != null and excludedDeptIds.size() > 0">
+            AND dept_id NOT IN
+            <foreach collection="excludedDeptIds" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+        </if>
+        UNION ALL
+        -- 递归层级：子部门的子部门
+        SELECT
+        d.dept_id,
+        d.parent_id,
+        d.name,
+        d.dept_type,
+        d.sort
+        FROM sys_dept d
+        INNER JOIN dept_recursive dr ON d.parent_id = dr.dept_id
+        WHERE d.del_flag = '0'
+        <if test="excludedDeptIds != null and excludedDeptIds.size() > 0">
+            AND d.dept_id NOT IN
+            <foreach collection="excludedDeptIds" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+        </if>
+        )
+        SELECT * FROM dept_recursive ORDER BY sort ASC;
+    </select>
+
+    <select id="selectSubmittingUnit" resultType="com.cnpc.shop.admin.api.vo.SubmitDeptVO">
+        WITH RECURSIVE dept_hierarchy AS (
+        SELECT
+        dept_id,
+        name,
+        parent_id,
+        dept_type,
+        dept_id AS root_dept_id,
+        dept_id AS original_dept_id
+        FROM sys_dept
+        WHERE dept_id IN
+        <foreach collection="deptIds" item="deptId" open="(" close=")" separator=",">
+            #{deptId}
+        </foreach>
+        AND del_flag = 0
+
+        UNION ALL
+
+        SELECT
+        d.dept_id,
+        d.name,
+        d.parent_id,
+        d.dept_type,
+        dh.root_dept_id,
+        dh.original_dept_id
+        FROM sys_dept d
+        INNER JOIN dept_hierarchy dh ON d.dept_id = dh.parent_id
+        WHERE d.del_flag = 0
+        ),
+        ranked_depts AS (
+        SELECT
+        original_dept_id,
+        dept_id,
+        name,
+        dept_type,
+        ROW_NUMBER() OVER (
+        PARTITION BY original_dept_id
+        ORDER BY
+        CASE dept_type
+        WHEN '4' THEN 1
+        WHEN '1' THEN 2
+        ELSE 3
+        END ASC
+        ) AS rn
+        FROM dept_hierarchy
+        WHERE dept_type IN ('4', '1')
+        )
+        select
+        original_dept_id,
+        dept_id ,
+        name ,
+        dept_type
+        FROM ranked_depts
+        WHERE rn = 1;
+    </select>
+</mapper>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.purchaseorder.mapper.SeSettlementTailLogMapper">
+
+    <resultMap id="seSettlementTailLogMap" type="com.cnpc.shop.purchaseorder.entity.SeSettlementTailLog">
+        <id property="id" column="id"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedTime" column="updated_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="revision" column="revision"/>
+        <result property="settlementId" column="settlement_id"/>
+        <result property="tailDifference" column="tail_difference"/>
+        <result property="createdByFullName" column="created_by_full_name"/>
+        <result property="updatedByFullName" column="updated_by_full_name"/>
+    </resultMap>
+    <select id="getSeSettlementTailLogPage" resultType="com.cnpc.shop.purchaseorder.vo.taillog.SettlementTailLogListVO">
+        select tail_log.*,
+        ttl.settlement_code,ttl.settlement_name,ttl.supplier_code,ttl.supplier_name,ttl.supplier_contact,ttl.supplier_contact_phone
+        from tb_se_settlement_tail_log tail_log
+        inner join tb_se_settlement ttl on tail_log.settlement_id = ttl.id and ttl.del_flag = 0
+        <where>
+            tail_log.del_flag = 0
+            <if test="query.settlementName != null and query.settlementName !=''">
+                and ttl.settlement_name like concat('%',#{query.settlementName},'%')
+            </if>
+            <if test="query.settlementCode != null and query.settlementCode !=''">
+                and ttl.settlement_code like concat('%',#{query.settlementCode},'%')
+            </if>
+            <if test="query.supplierCode != null and query.supplierCode !=''">
+                and ttl.supplier_code like concat('%',#{query.supplierCode},'%')
+            </if>
+            <if test="query.createdTimeStart != null and query.createdTimeEnd !=null">
+                and tail_log.created_time between #{query.createdTimeStart} and #{query.createdTimeEnd}
+            </if>
+        </where>
+        order by tail_log.id desc
+    </select>
+</mapper>

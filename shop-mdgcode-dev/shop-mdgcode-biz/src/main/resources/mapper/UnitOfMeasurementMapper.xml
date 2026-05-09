@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.mdgcode.mapper.UnitOfMeasurementMapper">
+
+  <resultMap id="unitOfMeasurementMap" type="com.cnpc.shop.mdgcode.entity.UnitOfMeasurement">
+      <id property="id" column="id"/>
+      <result property="delFlag" column="del_flag"/>
+                        <result property="revision" column="revision"/>
+                        <result property="createdBy" column="created_by"/>
+                        <result property="createdTime" column="created_time"/>
+                        <result property="updatedBy" column="updated_by"/>
+                        <result property="updatedTime" column="updated_time"/>
+                        <result property="deptId" column="dept_id"/>
+                        <result property="tenantId" column="tenant_id"/>
+                        <result property="unitOfMeasurement" column="unit_of_measurement"/>
+                        <result property="unitOfMeasurementDescription" column="unit_of_measurement_description"/>
+            </resultMap>
+    <select id="getList" resultType="com.cnpc.shop.mdgcode.vo.UnitOfMeasurementVO">
+        SELECT id,
+               unit_of_measurement,
+               unit_of_measurement_description
+        FROM tb_unit_of_measurement
+        WHERE del_flag = 0
+        <if test="query.unitOfMeasurement != null and query.unitOfMeasurement.trim() != ''">
+            AND unit_of_measurement like concat ('%',#{query.unitOfMeasurement},'%')
+        </if>
+        <if test="query.unitOfMeasurementDescription != null and query.unitOfMeasurementDescription.trim() != ''">
+            AND unit_of_measurement_description like concat ('%',#{query.unitOfMeasurementDescription},'%')
+        </if>
+        ORDER BY updated_time DESC
+    </select>
+    <select id="getListByNumber" resultType="com.cnpc.shop.mdgcode.vo.UnitOfMeasurementVO">
+        SELECT id,
+        unit_of_measurement,
+        unit_of_measurement_description
+        FROM tb_unit_of_measurement
+        WHERE del_flag = 0
+        <if test="query.unitOfMeasurement != null and query.unitOfMeasurement.trim() != ''">
+            AND unit_of_measurement like concat ('%',#{query.unitOfMeasurement},'%')
+        </if>
+        <if test="query.unitOfMeasurementDescription != null and query.unitOfMeasurementDescription.trim() != ''">
+            AND unit_of_measurement_description like concat ('%',#{query.unitOfMeasurementDescription},'%')
+        </if>
+        ORDER BY updated_time DESC
+        LIMIT #{number}
+    </select>
+</mapper>

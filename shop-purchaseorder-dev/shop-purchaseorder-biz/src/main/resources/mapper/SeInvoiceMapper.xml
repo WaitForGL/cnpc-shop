@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.purchaseorder.mapper.SeInvoiceMapper">
+
+    <resultMap id="seInvoiceMap" type="com.cnpc.shop.purchaseorder.entity.SeInvoice">
+        <id property="id" column="id"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedTime" column="updated_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="revision" column="revision"/>
+        <result property="supplierCode" column="supplier_code"/>
+        <result property="supplierName" column="supplier_name"/>
+        <result property="supplierContact" column="supplier_contact"/>
+        <result property="supplierContactPhone" column="supplier_contact_phone"/>
+        <result property="invoiceAmount" column="invoice_amount"/>
+        <result property="invoiceType" column="invoice_type"/>
+        <result property="invoiceUrls" column="invoice_urls"/>
+        <result property="createdByFullName" column="created_by_full_name"/>
+        <result property="updatedByFullName" column="updated_by_full_name"/>
+        <result property="invoicingDate" column="invoicing_date"/>
+    </resultMap>
+    <select id="getSeInvoicePage" resultType="com.cnpc.shop.purchaseorder.vo.invoice.InvoiceListVO">
+        select invoice.* from tb_se_invoice invoice
+        <where>
+            invoice.del_flag = 0
+            <if test="query.supplierCode != null and query.supplierCode !=''">
+                and invoice.supplier_code like concat('%',#{query.supplierCode})
+            </if>
+            <if test="query.supplierName != null and query.supplierName !=''">
+                and invoice.supplier_name like concat('%',#{query.supplierName})
+            </if>
+            <if test="query.invoiceCode != null and query.invoiceCode !=''">
+                and invoice.invoice_code like concat('%',#{query.invoiceCode})
+            </if>
+            <if test="query.invoiceNumber != null and query.invoiceNumber !=''">
+                and invoice.invoice_number like concat('%',#{query.invoiceNumber})
+            </if>
+            <if test="query.invoicingDateStart != null and query.invoicingDateEnd !=null">
+                and invoice.invoicing_date between #{query.invoicingDateStart} and #{query.invoicingDateEnd}
+            </if>
+            <if test="query.createdTimeStart != null and query.createdTimeEnd !=null">
+                and invoice.created_time between #{query.createdTimeStart} and #{query.createdTimeEnd}
+            </if>
+        </where>
+        order by invoice.id desc
+    </select>
+
+    <select id="selectMaxInvoiceCodeNum" resultType="java.lang.Integer">
+        SELECT MAX(CAST(SUBSTRING(serial_number, LOCATE(#{invoicingCodePre}, serial_number) + 10) AS UNSIGNED)) AS max_serial_number
+        FROM tb_se_invoice
+        where serial_number LIKE concat( #{invoicingCodePre}, '%' )  AND del_flag = 0
+    </select>
+</mapper>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.purchaseorder.mapper.SeRefundDetailsMapper">
+
+    <resultMap id="seRefundDetailsMap" type="com.cnpc.shop.purchaseorder.entity.SeRefundDetails">
+        <id property="id" column="id"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedTime" column="updated_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="revision" column="revision"/>
+        <result property="refundId" column="refund_id"/>
+        <result property="refundCode" column="refund_code"/>
+        <result property="refundName" column="refund_name"/>
+        <result property="settlementId" column="settlement_id"/>
+        <result property="purchaseOrderId" column="purchase_order_id"/>
+        <result property="purchaseOrderNo" column="purchase_order_no"/>
+        <result property="lineItemNo" column="line_item_no"/>
+        <result property="materialDescription" column="material_description"/>
+        <result property="refundNum" column="refund_num"/>
+        <result property="refundAmount" column="refund_amount"/>
+        <result property="createdByFullName" column="created_by_full_name"/>
+        <result property="updatedByFullName" column="updated_by_full_name"/>
+    </resultMap>
+</mapper>

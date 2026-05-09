@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.mdgcode.mapper.mapping.ThirdPartyCategoryMapper">
+
+  <resultMap id="thirdPartyCategoryMap" type="com.cnpc.shop.mdgcode.entity.mapping.ThirdPartyCategory">
+                  <id property="id" column="id"/>
+                        <result property="createdBy" column="created_by"/>
+                        <result property="createdTime" column="created_time"/>
+                        <result property="updatedBy" column="updated_by"/>
+                        <result property="updatedTime" column="updated_time"/>
+                        <result property="delFlag" column="del_flag"/>
+                        <result property="deptId" column="dept_id"/>
+                        <result property="tenantId" column="tenant_id"/>
+                        <result property="revision" column="revision"/>
+                        <result property="parentCode" column="parent_code"/>
+                        <result property="thirdPartyCatId" column="third_party_cat_id"/>
+                        <result property="thirdPartyCatName" column="third_party_cat_name"/>
+                        <result property="thirdPartyCategory" column="third_party_category"/>
+                        <result property="thirdPartyCategoryName" column="third_party_category_name"/>
+                        <result property="source" column="source"/>
+                        <result property="catLevel" column="cat_level"/>
+                        <result property="isLeaf" column="is_leaf"/>
+                        <result property="state" column="state"/>
+            </resultMap>
+      <select id="filterForTree" resultType="com.cnpc.shop.mdgcode.vo.mapping.ThirdPartyCategoryTreeVO">
+          SELECT
+              ttc.parent_code,
+              ttc.third_party_cat_id,
+              ttc.third_party_cat_name,
+              ttc.third_party_category,
+              ttc.third_party_category_name,
+              ttc.source,
+              ttc.cat_level,
+              CONCAT( ttc.third_party_cat_id, ttc.third_party_cat_name ) AS cat_name_and_code
+          FROM
+              tb_third_party_category ttc
+                  INNER JOIN tb_third_party_mdg_map ttm ON ttc.third_party_cat_id = ttm.third_party_cat_id
+                  AND ttc.source = ttm.source
+          WHERE
+              ttm.del_flag = 0
+            AND ttc.del_flag = 0
+            AND ttm.mdg_code = #{query.mdgCode}
+      </select>
+    <select id="selectThirdPartyCategoryTree"
+            resultType="com.cnpc.shop.mdgcode.vo.mapping.ThirdPartyCategoryTreeVO">
+        SELECT
+            parent_code,
+            third_party_cat_id,
+            third_party_cat_name,
+            third_party_category,
+            third_party_category_name,
+            source,
+            cat_level,
+            CONCAT( third_party_cat_id, third_party_cat_name ) AS cat_name_and_code
+        FROM
+            tb_third_party_category
+        WHERE
+            del_flag = 0
+          AND state = '1'
+    </select>
+</mapper>

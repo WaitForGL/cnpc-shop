@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.purchaseorder.mapper.OfflineDownloadTaskMapper">
+
+  <resultMap id="offlineDownloadTaskMap" type="com.cnpc.shop.purchaseorder.entity.OfflineDownloadTask">
+                  <id property="id" column="id"/>
+                        <result property="taskCode" column="task_code"/>
+                        <result property="taskName" column="task_name"/>
+                        <result property="userId" column="user_id"/>
+                        <result property="userName" column="user_name"/>
+                        <result property="downloadType" column="download_type"/>
+                        <result property="requestParams" column="request_params"/>
+                        <result property="fileName" column="file_name"/>
+                        <result property="filePath" column="file_path"/>
+                        <result property="fileSize" column="file_size"/>
+                        <result property="downloadUrl" column="download_url"/>
+                        <result property="status" column="status"/>
+                        <result property="retryCount" column="retry_count"/>
+                        <result property="maxRetryCount" column="max_retry_count"/>
+                        <result property="failReason" column="fail_reason"/>
+                        <result property="createTime" column="create_time"/>
+                        <result property="updateTime" column="update_time"/>
+                        <result property="expireTime" column="expire_time"/>
+                        <result property="downloadCount" column="download_count"/>
+                        <result property="lastDownloadTime" column="last_download_time"/>
+            </resultMap>
+</mapper>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cnpc.shop.standardcommodity.mapper.CnpcSupplierSkuMapper">
+    <insert id="batchInsertOrUpdate">
+        INSERT INTO tb_cnpc_supplier_sku (id, cnpc_code, supplier_code, supplier_name, supplier_sku)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.id}, #{item.cnpcCode}, #{item.supplierCode}, #{item.supplierName}, #{item.supplierSku})
+        </foreach>
+        ON DUPLICATE KEY UPDATE
+        supplier_name = VALUES(supplier_name),
+        supplier_sku = VALUES(supplier_sku)
+    </insert>
+</mapper>
